@@ -873,11 +873,7 @@ esac
     (simple_expansion
       (variable_name))
     (case_item
-      (concatenation
-        (word)
-        (word)
-        (number)
-        (word))
+      (extglob_pattern)
       (command
         (command_name
           (word))

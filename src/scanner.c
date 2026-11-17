@@ -976,7 +976,9 @@ extglob_pattern:
             if (!iswalnum(lexer->lookahead) && lexer->lookahead != '(' && lexer->lookahead != '"' &&
                 lexer->lookahead != '[' && lexer->lookahead != '?' && lexer->lookahead != '/' &&
                 lexer->lookahead != '\\' && lexer->lookahead != '_' && lexer->lookahead != '*' &&
-                lexer->lookahead != '\'') {
+                lexer->lookahead != '\'' &&
+                // *.@(a|b), *@(a|b), x+(a): a glob prefix before the extended group (compix patch)
+                lexer->lookahead != '.' && lexer->lookahead != '@') {
                 return false;
             }
 

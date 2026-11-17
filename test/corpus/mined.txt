@@ -550,3 +550,46 @@ x=$((2#${b}+1))
           (expansion
             (variable_name)))
         (number)))))
+
+================================================================================
+Extended glob after a glob prefix
+================================================================================
+
+if [[ $file != *.@(sig?(n)|asc) ]]; then :; fi
+case $f in *.@(a|b)) :;; esac
+case $f in *@(a|b)) :;; esac
+[[ $f == a.@(a|b) ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (if_statement
+    (test_command
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (extglob_pattern)))
+    (command
+      (command_name
+        (word))))
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (extglob_pattern))))
