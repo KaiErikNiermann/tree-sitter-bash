@@ -86,3 +86,40 @@ Glob after = inside a larger [[ ]] test
       (unary_expression
         (test_operator)
         (word)))))
+
+================================================================================
+Read-write redirection
+================================================================================
+
+exec 3<>"$f"
+exec 0<> /dev/console 1<> /dev/console
+cat <>file
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (file_redirect
+      (file_descriptor)
+      (string
+        (simple_expansion
+          (variable_name)))))
+  (redirected_statement
+    (command
+      (command_name
+        (word))
+      (number))
+    (file_redirect
+      (word))
+    (file_redirect
+      (file_descriptor)
+      (word)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (file_redirect
+      (word))))
