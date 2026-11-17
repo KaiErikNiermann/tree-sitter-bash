@@ -476,3 +476,43 @@ w=${a:-$b&$c|$d}
         (word)
         (simple_expansion
           (variable_name))))))
+
+================================================================================
+For loop without a list
+================================================================================
+
+for opt do :; done
+f() { for i do :; done; }
+select s do :; done
+for x; do :; done
+
+--------------------------------------------------------------------------------
+
+(program
+  (for_statement
+    (variable_name)
+    (do_group
+      (command
+        (command_name
+          (word)))))
+  (function_definition
+    (word)
+    (compound_statement
+      (for_statement
+        (variable_name)
+        (do_group
+          (command
+            (command_name
+              (word)))))))
+  (for_statement
+    (variable_name)
+    (do_group
+      (command
+        (command_name
+          (word)))))
+  (for_statement
+    (variable_name)
+    (do_group
+      (command
+        (command_name
+          (word))))))

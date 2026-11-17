@@ -202,11 +202,17 @@ module.exports = grammar({
     for_statement: $ => seq(
       choice('for', 'select'),
       field('variable', $._simple_variable_name),
-      optional(seq(
-        'in',
-        field('value', repeat1($._literal)),
-      )),
-      $._terminator,
+      choice(
+        seq(
+          optional(seq(
+            'in',
+            field('value', repeat1($._literal)),
+          )),
+          $._terminator,
+        ),
+        // for i do ...: the list defaults to "$@", and `do` may follow at once (compix patch)
+        seq(),
+      ),
       field('body', $.do_group),
     ),
 
