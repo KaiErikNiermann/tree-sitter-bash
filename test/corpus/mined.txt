@@ -282,3 +282,64 @@ if [ -n "$f" -a ! \( -f "$f" -a -r "$f" \) ]; then :; fi
       (unary_expression
         (test_operator)
         (word)))))
+
+================================================================================
+Case patterns with several quoted parts
+================================================================================
+
+case $x in *"make["*"]: ***"*) :;; esac
+case $x in *"a"*"b"*) :;; esac
+case $x in ?*' '?*) :;; esac
+case $x in --only=*' '*) :;; esac
+
+--------------------------------------------------------------------------------
+
+(program
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (string
+        (string_content))
+      (extglob_pattern)
+      (string
+        (string_content))
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (string
+        (string_content))
+      (extglob_pattern)
+      (string
+        (string_content))
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (raw_string)
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (raw_string)
+      (extglob_pattern)
+      (command
+        (command_name
+          (word))))))

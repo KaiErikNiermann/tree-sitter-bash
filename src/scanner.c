@@ -967,7 +967,8 @@ extglob_pattern:
 
             if (!iswalnum(lexer->lookahead) && lexer->lookahead != '(' && lexer->lookahead != '"' &&
                 lexer->lookahead != '[' && lexer->lookahead != '?' && lexer->lookahead != '/' &&
-                lexer->lookahead != '\\' && lexer->lookahead != '_' && lexer->lookahead != '*') {
+                lexer->lookahead != '\\' && lexer->lookahead != '_' && lexer->lookahead != '*' &&
+                lexer->lookahead != '\'') {
                 return false;
             }
 
@@ -1042,7 +1043,8 @@ extglob_pattern:
                         scanner->last_glob_paren_depth = 0;
                         return state.saw_non_alphadot;
                     }
-                    if (lexer->lookahead == '"') {
+                    // a quoted part ends the glob part: ?*' '?* (compix patch: upstream only stops at ")
+                    if (lexer->lookahead == '"' || lexer->lookahead == '\'') {
                         lexer->mark_end(lexer);
                         lexer->result_symbol = EXTGLOB_PATTERN;
                         scanner->last_glob_paren_depth = 0;

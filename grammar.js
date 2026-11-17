@@ -1110,8 +1110,11 @@ module.exports = grammar({
       $.extglob_pattern,
       seq(
         $.extglob_pattern,
-        choice($.string, $.expansion, $.command_substitution),
-        optional($.extglob_pattern),
+        // any number of quoted parts: *"a"*"b"* (compix patch; upstream takes one)
+        repeat1(seq(
+          choice($.string, $.raw_string, $.ansi_c_string, $.expansion, $.command_substitution),
+          optional($.extglob_pattern),
+        )),
       ),
     ),
 
