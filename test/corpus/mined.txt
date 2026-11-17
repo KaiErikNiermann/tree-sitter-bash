@@ -240,3 +240,45 @@ w=$((0x$(cat f)))
             (command_name
               (word))
             (word)))))))
+
+================================================================================
+Escaped parentheses in test
+================================================================================
+
+if [ -n "$f" -a ! \( -f "$f" -a -r "$f" \) ]; then :; fi
+[ \( -f a \) ]
+
+--------------------------------------------------------------------------------
+
+(program
+  (if_statement
+    (test_command
+      (unary_expression
+        (test_operator)
+        (binary_expression
+          (string
+            (simple_expansion
+              (variable_name)))
+          (test_operator)
+          (unary_expression
+            (parenthesized_expression
+              (unary_expression
+                (test_operator)
+                (binary_expression
+                  (string
+                    (simple_expansion
+                      (variable_name)))
+                  (test_operator)
+                  (unary_expression
+                    (test_operator)
+                    (string
+                      (simple_expansion
+                        (variable_name)))))))))))
+    (command
+      (command_name
+        (word))))
+  (test_command
+    (parenthesized_expression
+      (unary_expression
+        (test_operator)
+        (word)))))

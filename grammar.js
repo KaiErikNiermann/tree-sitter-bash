@@ -682,10 +682,18 @@ module.exports = grammar({
       field('operator', choice('++', '--')),
     )),
 
-    parenthesized_expression: $ => seq(
-      '(',
-      $._expression,
-      ')',
+    parenthesized_expression: $ => choice(
+      seq(
+        '(',
+        $._expression,
+        ')',
+      ),
+      // [ \( -f a -o -f b \) ]: the escaped parentheses of test (compix patch).
+      seq(
+        token(prec(2, '\\(')),
+        $._expression,
+        token(prec(2, '\\)')),
+      ),
     ),
 
     // Literals
