@@ -1889,3 +1889,59 @@ while (echo $BASHPID; true); do echo $BASHPID; break; done
       (command
         (command_name
           (word))))))
+
+================================================================================
+Negated compound commands
+================================================================================
+
+! { case x in a) ;; esac; }
+! case x in (a) ;; (*) false ;; esac
+if ! { :; }; then :; fi
+! if true; then false; fi
+! while false; do :; done
+
+--------------------------------------------------------------------------------
+
+(program
+  (negated_command
+    (compound_statement
+      (case_statement
+        value: (word)
+        (case_item
+          value: (word)))))
+  (negated_command
+    (case_statement
+      value: (word)
+      (case_item
+        value: (word))
+      (case_item
+        value: (extglob_pattern)
+        (command
+          name: (command_name
+            (word))))))
+  (if_statement
+    condition: (negated_command
+      (compound_statement
+        (command
+          name: (command_name
+            (word)))))
+    (command
+      name: (command_name
+        (word))))
+  (negated_command
+    (if_statement
+      condition: (command
+        name: (command_name
+          (word)))
+      (command
+        name: (command_name
+          (word)))))
+  (negated_command
+    (while_statement
+      condition: (command
+        name: (command_name
+          (word)))
+      body: (do_group
+        (command
+          name: (command_name
+            (word)))))))

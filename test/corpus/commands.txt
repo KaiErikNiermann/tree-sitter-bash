@@ -991,3 +991,31 @@ bin/ls /usr/bin
     (command_name
       (word))
     (word)))
+
+================================================================================
+Test commands with a lone - or + operand
+================================================================================
+
+[ "$a" = - ]
+[ - = "$a" ]
+[ -n - ]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (word)))
+  (test_command
+    (binary_expression
+      (word)
+      (string
+        (simple_expansion
+          (variable_name)))))
+  (test_command
+    (unary_expression
+      (test_operator)
+      (word))))

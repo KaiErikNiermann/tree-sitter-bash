@@ -433,6 +433,13 @@ module.exports = grammar({
         prec(1, $.variable_assignment),
         $.test_command,
         $.subshell,
+        // POSIX allows ! before any pipeline, so before every compound
+        // command too (compix patch; upstream accepts only the above).
+        $.compound_statement,
+        $.case_statement,
+        $.if_statement,
+        $.while_statement,
+        $.for_statement,
       ),
     ),
 
@@ -600,6 +607,9 @@ module.exports = grammar({
 
     _expression: $ => choice(
       $._literal,
+      // A lone - or + is a plain operand in test, as in [ "$x" = - ]
+      // (compix patch; upstream only reads them as operators here).
+      prec(-1, alias(tokenLiterals(1, '-', '+'), $.word)),
       $.unary_expression,
       $.ternary_expression,
       $.binary_expression,

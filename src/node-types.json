@@ -1612,7 +1612,23 @@
       "required": true,
       "types": [
         {
+          "type": "case_statement",
+          "named": true
+        },
+        {
           "type": "command",
+          "named": true
+        },
+        {
+          "type": "compound_statement",
+          "named": true
+        },
+        {
+          "type": "for_statement",
+          "named": true
+        },
+        {
+          "type": "if_statement",
           "named": true
         },
         {
@@ -1625,6 +1641,10 @@
         },
         {
           "type": "variable_assignment",
+          "named": true
+        },
+        {
+          "type": "while_statement",
           "named": true
         }
       ]
