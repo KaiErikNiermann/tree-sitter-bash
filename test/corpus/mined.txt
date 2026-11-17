@@ -123,3 +123,36 @@ cat <>file
         (word)))
     (file_redirect
       (word))))
+
+================================================================================
+Unbalanced ] in an expansion pattern
+================================================================================
+
+a=${v%%]*}
+b=${v%]*}
+c=${v#*]}
+d=${v%%\]:*}
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (regex)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (regex)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (regex)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (regex))))

@@ -754,6 +754,11 @@ regex:
                         break;
                     case ']':
                         if (state.bracket_depth == 0) {
+                            // In ${v%]*} an unbalanced ] is part of the pattern (compix patch).
+                            if (valid_symbols[REGEX] && !valid_symbols[REGEX_NO_SPACE]) {
+                                state.last_was_escape = false;
+                                break;
+                            }
                             state.done = true;
                         }
                         state.bracket_depth--;
