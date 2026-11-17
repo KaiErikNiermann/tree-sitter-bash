@@ -6174,6 +6174,10 @@
                 },
                 {
                   "type": "SYMBOL",
+                  "name": "simple_expansion"
+                },
+                {
+                  "type": "SYMBOL",
                   "name": "number"
                 },
                 {
@@ -6303,6 +6307,10 @@
         {
           "type": "SYMBOL",
           "name": "_simple_variable_name"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "simple_expansion"
         },
         {
           "type": "SYMBOL",

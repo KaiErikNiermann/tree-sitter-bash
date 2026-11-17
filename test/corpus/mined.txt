@@ -1,0 +1,34 @@
+================================================================================
+Substring expansion with a variable offset
+================================================================================
+
+x=${line:$i:1}
+y=${line:$i}
+z=${line:$i+1:$n}
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (simple_expansion
+        (variable_name))
+      (number)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (simple_expansion
+        (variable_name))))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (number))
+      (simple_expansion
+        (variable_name)))))

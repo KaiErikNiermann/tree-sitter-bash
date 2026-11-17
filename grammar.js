@@ -1006,6 +1006,7 @@ module.exports = grammar({
       field('operator', ':'),
       optional(choice(
         $._simple_variable_name,
+        $.simple_expansion,
         $.number,
         $.arithmetic_expansion,
         $.expansion,
@@ -1032,6 +1033,7 @@ module.exports = grammar({
 
     _expansion_max_length_expression: $ => choice(
       $._simple_variable_name,
+      $.simple_expansion,
       $.number,
       $.expansion,
       alias($._expansion_max_length_binary_expression, $.binary_expression),
