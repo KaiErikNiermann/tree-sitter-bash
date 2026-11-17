@@ -751,8 +751,12 @@ module.exports = grammar({
       $.command_substitution,
     )),
 
+    _arithmetic_hex: $ => seq(/-?0x/, choice($.simple_expansion, $.expansion, $.command_substitution)),
+
     _arithmetic_literal: $ => prec(1, choice(
       $.number,
+      // a hexadecimal constant written with an expansion: $((0x$a)), $((0x${a%:*})) (compix patch)
+      alias($._arithmetic_hex, $.number),
       $.subscript,
       $.simple_expansion,
       $.expansion,
@@ -878,8 +882,6 @@ module.exports = grammar({
       /-?(0x)?[0-9]+(#[0-9A-Za-z@_]+)?/,
       // the base can be an expansion or command substitution
       seq(/-?(0x)?[0-9]+#/, choice($.simple_expansion, $.expansion, $.command_substitution)),
-      // a hexadecimal constant written with an expansion: $((0x$a)), $((0x${a%:*})) (compix patch)
-      seq(/-?0x/, choice($.simple_expansion, $.expansion, $.command_substitution)),
     ),
 
     simple_expansion: $ => seq(
@@ -1120,7 +1122,7 @@ module.exports = grammar({
         $.extglob_pattern,
         // any number of quoted parts: *"a"*"b"* (compix patch; upstream takes one)
         repeat1(seq(
-          choice($.string, $.raw_string, $.ansi_c_string, $.expansion, $.command_substitution),
+          choice($.string, $.raw_string, $.ansi_c_string, $.simple_expansion, $.expansion, $.command_substitution),
           optional($.extglob_pattern),
         )),
       ),

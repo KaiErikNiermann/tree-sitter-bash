@@ -348,13 +348,13 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[CONCAT] && !in_error_recovery(valid_symbols)) {
-        // Inside ${v:+...} these characters are plain text, so a part may be followed by one (compix patch).
+        // Inside ${v:-pw ($x)} parentheses are plain text, so a part may be followed by one (compix patch).
+        // ; & | < > stay terminators: { echo ${x}; } also has a closing brace valid after the part.
         bool in_expansion_word = valid_symbols[CLOSING_BRACE];
-        if (!(lexer->lookahead == 0 || iswspace(lexer->lookahead) ||
-              (!in_expansion_word &&
-               (lexer->lookahead == '>' || lexer->lookahead == '<' || lexer->lookahead == ')' ||
-                lexer->lookahead == '(' || lexer->lookahead == ';' || lexer->lookahead == '&' ||
-                lexer->lookahead == '|')) ||
+        if (!(lexer->lookahead == 0 || iswspace(lexer->lookahead) || lexer->lookahead == '>' ||
+              lexer->lookahead == '<' || lexer->lookahead == ';' || lexer->lookahead == '&' ||
+              lexer->lookahead == '|' ||
+              (!in_expansion_word && (lexer->lookahead == ')' || lexer->lookahead == '(')) ||
               (lexer->lookahead == '}' && valid_symbols[CLOSING_BRACE]) ||
               (lexer->lookahead == ']' && valid_symbols[CLOSING_BRACKET]))) {
             lexer->result_symbol = CONCAT;
@@ -704,6 +704,16 @@ regex:
             }
         }
 
+        // [ a = \<newline> "b" ]: a line continuation is not the start of a regex (compix patch).
+        bool pre_escape = false;
+        if (valid_symbols[REGEX_NO_SPACE] && lexer->lookahead == '\\') {
+            advance(lexer);
+            if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
+                return false;
+            }
+            pre_escape = true;
+        }
+
         if ((lexer->lookahead != '"' && lexer->lookahead != '\'') ||
             ((lexer->lookahead == '$' || lexer->lookahead == '\'') && valid_symbols[REGEX_NO_SLASH]) ||
             (lexer->lookahead == '\'' && valid_symbols[REGEX_NO_SPACE])) {
@@ -729,6 +739,15 @@ regex:
             lexer->mark_end(lexer);
 
             State state = {false, false, false, false, false, 0, 0, 0};
+            if (pre_escape) {
+                // the backslash was consumed above, the escaped character is part of the regex
+                state.found_non_alnumdollarunderdash = true;
+                state.advanced_once = true;
+                if (!lexer->eof(lexer)) {
+                    advance(lexer);
+                    lexer->mark_end(lexer);
+                }
+            }
             while (!state.done) {
                 if (state.in_single_quote) {
                     if (lexer->lookahead == '\'') {
@@ -767,7 +786,7 @@ regex:
                     case ']':
                         if (state.bracket_depth == 0) {
                             // In ${v%]*} an unbalanced ] is part of the pattern (compix patch).
-                            if (valid_symbols[REGEX] && !valid_symbols[REGEX_NO_SPACE]) {
+                            if (valid_symbols[REGEX] && !valid_symbols[REGEX_NO_SPACE] && valid_symbols[CLOSING_BRACE]) {
                                 state.last_was_escape = false;
                                 break;
                             }
@@ -1054,7 +1073,8 @@ extglob_pattern:
                         return state.saw_non_alphadot;
                     }
                     // a quoted part ends the glob part: ?*' '?* (compix patch: upstream only stops at ")
-                    if (lexer->lookahead == '"' || lexer->lookahead == '\'') {
+                    if (lexer->lookahead == '"' ||
+                        (lexer->lookahead == '\'' && state.bracket_depth == 0 && state.paren_depth == 0)) {
                         lexer->mark_end(lexer);
                         lexer->result_symbol = EXTGLOB_PATTERN;
                         scanner->last_glob_paren_depth = 0;
@@ -1065,7 +1085,7 @@ extglob_pattern:
                             state.saw_non_alphadot = true;
                         }
                         advance(lexer);
-                        if (iswspace(lexer->lookahead) || lexer->lookahead == '"') {
+                        if (iswspace(lexer->lookahead) || lexer->lookahead == '"' || lexer->lookahead == '\'') {
                             advance(lexer);
                         }
                     } else {

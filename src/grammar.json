@@ -4231,6 +4231,32 @@
         ]
       }
     },
+    "_arithmetic_hex": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "PATTERN",
+          "value": "-?0x"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "simple_expansion"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "expansion"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "command_substitution"
+            }
+          ]
+        }
+      ]
+    },
     "_arithmetic_literal": {
       "type": "PREC",
       "value": 1,
@@ -4240,6 +4266,15 @@
           {
             "type": "SYMBOL",
             "name": "number"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_arithmetic_hex"
+            },
+            "named": true,
+            "value": "number"
           },
           {
             "type": "SYMBOL",
@@ -5320,32 +5355,6 @@
             {
               "type": "PATTERN",
               "value": "-?(0x)?[0-9]+#"
-            },
-            {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "simple_expansion"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "expansion"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "command_substitution"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "SEQ",
-          "members": [
-            {
-              "type": "PATTERN",
-              "value": "-?0x"
             },
             {
               "type": "CHOICE",
@@ -6834,6 +6843,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "ansi_c_string"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "simple_expansion"
                       },
                       {
                         "type": "SYMBOL",
