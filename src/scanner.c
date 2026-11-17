@@ -739,6 +739,7 @@ regex:
             lexer->mark_end(lexer);
 
             State state = {false, false, false, false, false, 0, 0, 0};
+            bool in_double_quote = false;  // spaces inside "..." do not end an `=` pattern (compix patch)
             if (pre_escape) {
                 // the backslash was consumed above, the escaped character is part of the regex
                 state.found_non_alnumdollarunderdash = true;
@@ -754,6 +755,11 @@ regex:
                         state.in_single_quote = false;
                         advance(lexer);
                         lexer->mark_end(lexer);
+                    } else if (valid_symbols[REGEX_NO_SPACE] && !lexer->eof(lexer) && lexer->lookahead != '\\') {
+                        // [ x = ']' ]: brackets inside quotes do not end the token (compix patch)
+                        advance(lexer);
+                        state.advanced_once = true;
+                        continue;
                     }
                 }
                 switch (lexer->lookahead) {
@@ -866,11 +872,14 @@ regex:
                                 return true;
                             }
                         } else {
-                            bool was_space = !state.in_single_quote && iswspace(lexer->lookahead);
+                            bool was_space = !state.in_single_quote && !in_double_quote && iswspace(lexer->lookahead);
                             if (was_space && state.paren_depth == 0) {
                                 lexer->mark_end(lexer);
                                 lexer->result_symbol = REGEX_NO_SPACE;
                                 return state.found_non_alnumdollarunderdash;
+                            }
+                            if (lexer->lookahead == '"' && !state.in_single_quote) {
+                                in_double_quote = !in_double_quote;
                             }
                             if (!iswalnum(lexer->lookahead) && lexer->lookahead != '$' && lexer->lookahead != '-' &&
                                 lexer->lookahead != '_') {

@@ -710,3 +710,62 @@ v=$(printf "%04x" 0x"$id")
           (string
             (simple_expansion
               (variable_name))))))))
+
+================================================================================
+Quoted brackets and spaces after = in a test
+================================================================================
+
+[ "$__mc" = ']' ] && __mb=0
+[ a = 'b c' ]
+[[ $x =~ 'a]b' ]]
+[[ (-z $result) && ($line = *"version \""*) ]]
+[[ $x = *"a b"* && -z y ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (list
+    (test_command
+      (binary_expression
+        (string
+          (simple_expansion
+            (variable_name)))
+        (raw_string)))
+    (variable_assignment
+      (variable_name)
+      (number)))
+  (test_command
+    (binary_expression
+      (word)
+      (raw_string)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (raw_string)))
+  (test_command
+    (binary_expression
+      (parenthesized_expression
+        (unary_expression
+          (test_operator)
+          (simple_expansion
+            (variable_name))))
+      (parenthesized_expression
+        (binary_expression
+          (binary_expression
+            (simple_expansion
+              (variable_name))
+            (regex))
+          (concatenation
+            (string
+              (string_content))
+            (word))))))
+  (test_command
+    (binary_expression
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (regex))
+      (unary_expression
+        (test_operator)
+        (word)))))
