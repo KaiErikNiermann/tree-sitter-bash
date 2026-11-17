@@ -656,12 +656,16 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
             if (lexer->lookahead == '/') {
                 return false;
             }
+            // After an assignment prefix (V=3 a:b) a redirection may follow, so FILE_DESCRIPTOR is
+            // valid there and these characters start a word, not an expansion operator (compix patch).
+            bool in_command_word = valid_symbols[FILE_DESCRIPTOR] && !valid_symbols[CLOSING_BRACE];
             if (lexer->lookahead == '=' || lexer->lookahead == '[' ||
                 (lexer->lookahead == ':' && !valid_symbols[CLOSING_BRACE] &&
-                 !valid_symbols[OPENING_PAREN]) || // TODO(amaanq): more cases for regular word chars but not variable
+                 !valid_symbols[OPENING_PAREN] && !in_command_word) || // TODO(amaanq): more cases for regular word chars but not variable
                                                    // names for function words, only handling : for now? #235
-                lexer->lookahead == '%' ||
-                (lexer->lookahead == '#' && !is_number) || lexer->lookahead == '@' ||
+                (lexer->lookahead == '%' && !in_command_word) ||
+                (lexer->lookahead == '#' && !is_number && !in_command_word) ||
+                (lexer->lookahead == '@' && !in_command_word) ||
                 (lexer->lookahead == '-' && valid_symbols[CLOSING_BRACE])) {
                 lexer->mark_end(lexer);
                 lexer->result_symbol = VARIABLE_NAME;

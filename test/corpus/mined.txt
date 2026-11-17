@@ -156,3 +156,44 @@ d=${v%%\]:*}
     (expansion
       (variable_name)
       (regex))))
+
+================================================================================
+Command word with a colon after an assignment prefix
+================================================================================
+
+V=3 kube::log::status "x"
+V=3 a:b
+ETCD_DRY_RUN="${DRY_RUN:-}" kube::etcd::start
+V=3 user@host
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (variable_assignment
+      (variable_name)
+      (number))
+    (command_name
+      (word))
+    (string
+      (string_content)))
+  (command
+    (variable_assignment
+      (variable_name)
+      (number))
+    (command_name
+      (word)))
+  (command
+    (variable_assignment
+      (variable_name)
+      (string
+        (expansion
+          (variable_name))))
+    (command_name
+      (word)))
+  (command
+    (variable_assignment
+      (variable_name)
+      (number))
+    (command_name
+      (word))))
