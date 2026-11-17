@@ -348,9 +348,13 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     if (valid_symbols[CONCAT] && !in_error_recovery(valid_symbols)) {
-        if (!(lexer->lookahead == 0 || iswspace(lexer->lookahead) || lexer->lookahead == '>' ||
-              lexer->lookahead == '<' || lexer->lookahead == ')' || lexer->lookahead == '(' ||
-              lexer->lookahead == ';' || lexer->lookahead == '&' || lexer->lookahead == '|' ||
+        // Inside ${v:+...} these characters are plain text, so a part may be followed by one (compix patch).
+        bool in_expansion_word = valid_symbols[CLOSING_BRACE];
+        if (!(lexer->lookahead == 0 || iswspace(lexer->lookahead) ||
+              (!in_expansion_word &&
+               (lexer->lookahead == '>' || lexer->lookahead == '<' || lexer->lookahead == ')' ||
+                lexer->lookahead == '(' || lexer->lookahead == ';' || lexer->lookahead == '&' ||
+                lexer->lookahead == '|')) ||
               (lexer->lookahead == '}' && valid_symbols[CLOSING_BRACE]) ||
               (lexer->lookahead == ']' && valid_symbols[CLOSING_BRACKET]))) {
             lexer->result_symbol = CONCAT;
@@ -680,6 +684,10 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
             }
         }
 
+        // ${v:+a;b}: a word that starts like a name goes on as an expansion word (compix patch).
+        if (valid_symbols[EXPANSION_WORD]) {
+            goto expansion_word;
+        }
         return false;
     }
 

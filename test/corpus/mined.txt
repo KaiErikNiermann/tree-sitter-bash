@@ -381,3 +381,98 @@ foo 2>&1 <<<"$x" | bar
     (command
       (command_name
         (word)))))
+
+================================================================================
+Default word with a semicolon
+================================================================================
+
+a=${out:+$out;}1
+b=${v:-a;b}
+c=${v:=ab;b}
+d=${v:+1;b}
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (concatenation
+      (expansion
+        (variable_name)
+        (concatenation
+          (simple_expansion
+            (variable_name))
+          (word)))
+      (number)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (word)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (word)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (word))))
+
+================================================================================
+Default word with parentheses and operators after a part
+================================================================================
+
+x="${3:-Password ($dev)}"
+y="${m:+ (${m})} found"
+z="${out:+${out};}1"
+w=${a:-$b&$c|$d}
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (concatenation
+          (word)
+          (simple_expansion
+            (variable_name))
+          (word)))))
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (concatenation
+          (word)
+          (expansion
+            (variable_name))
+          (word)))
+      (string_content)))
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (concatenation
+          (expansion
+            (variable_name))
+          (word)))
+      (string_content)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (concatenation
+        (simple_expansion
+          (variable_name))
+        (word)
+        (simple_expansion
+          (variable_name))
+        (word)
+        (simple_expansion
+          (variable_name))))))
