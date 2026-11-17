@@ -1748,3 +1748,30 @@ echo {0..2}{1..2}
       (brace_expression
         (number)
         (number)))))
+
+================================================================================
+Unbraced positional parameters are one digit
+================================================================================
+
+echo $2_n "$__h$2_t" $12
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    name: (command_name
+      (word))
+    argument: (concatenation
+      (simple_expansion
+        (variable_name))
+      (word))
+    argument: (string
+      (simple_expansion
+        (variable_name))
+      (simple_expansion
+        (variable_name))
+      (string_content))
+    argument: (concatenation
+      (simple_expansion
+        (variable_name))
+      (number))))

@@ -876,7 +876,9 @@ module.exports = grammar({
     simple_expansion: $ => seq(
       '$',
       choice(
-        $._simple_variable_name,
+        // Unbraced, a name is an identifier or one digit: $2_n is $2 then
+        // _n (compix patch; upstream reads /\w+/, so $2_n as one name).
+        alias(choice(/[A-Za-z_]\w*/, /[0-9]/), $.variable_name),
         $._multiline_variable_name,
         $._special_variable_name,
         $.variable_name,
