@@ -516,3 +516,37 @@ for x; do :; done
       (command
         (command_name
           (word))))))
+
+================================================================================
+Number base followed by a variable
+================================================================================
+
+echo "$((16#$a))"
+(( 10#$h >= 12 ))
+x=$((2#${b}+1))
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (string
+      (arithmetic_expansion
+        (number
+          (simple_expansion
+            (variable_name))))))
+  (compound_statement
+    (binary_expression
+      (number
+        (simple_expansion
+          (variable_name)))
+      (number)))
+  (variable_assignment
+    (variable_name)
+    (arithmetic_expansion
+      (binary_expression
+        (number
+          (expansion
+            (variable_name)))
+        (number)))))
