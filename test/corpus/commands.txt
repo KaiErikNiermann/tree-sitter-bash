@@ -1008,7 +1008,7 @@ Test commands with a lone - or + operand
       (string
         (simple_expansion
           (variable_name)))
-      (word)))
+      (regex)))
   (test_command
     (binary_expression
       (word)

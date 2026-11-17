@@ -448,20 +448,9 @@ module.exports = grammar({
         seq('[', optional(choice($._expression, $.redirected_statement)), ']'),
         seq(
           '[[',
-          choice(
-            $._expression,
-            alias($._test_command_binary_expression, $.binary_expression),
-          ),
+          $._expression,
           ']]',
         ),
-      ),
-    ),
-
-    _test_command_binary_expression: $ => prec(PREC.ASSIGN,
-      seq(
-        field('left', $._expression),
-        field('operator', '='),
-        field('right', alias($._regex_no_space, $.regex)),
       ),
     ),
 
@@ -646,9 +635,11 @@ module.exports = grammar({
             field('right', $._expression),
           ));
         })),
+        // = may take a glob (read as a regex token) anywhere in [[ ]], not only as
+        // the whole test: [[ $a = lts* && -L $b ]] (compix patch).
         prec(PREC.ASSIGN, seq(
           field('left', $._expression),
-          field('operator', '=~'),
+          field('operator', choice('=~', '=')),
           field('right', alias($._regex_no_space, $.regex)),
         )),
         prec(PREC.EQUALITY, seq(

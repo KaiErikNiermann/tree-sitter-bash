@@ -32,3 +32,57 @@ z=${line:$i+1:$n}
         (number))
       (simple_expansion
         (variable_name)))))
+
+================================================================================
+Glob after = inside a larger [[ ]] test
+================================================================================
+
+[[ $x = lts* && -L "$i" ]]
+[[ $x = lts* || $y = b ]]
+[[ ${E} = [78] && -z "$y" ]]
+[[ $x = $y* && -z y ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (regex))
+      (unary_expression
+        (test_operator)
+        (string
+          (simple_expansion
+            (variable_name))))))
+  (test_command
+    (binary_expression
+      (binary_expression
+        (binary_expression
+          (simple_expansion
+            (variable_name))
+          (regex))
+        (simple_expansion
+          (variable_name)))
+      (word)))
+  (test_command
+    (binary_expression
+      (binary_expression
+        (expansion
+          (variable_name))
+        (regex))
+      (unary_expression
+        (test_operator)
+        (string
+          (simple_expansion
+            (variable_name))))))
+  (test_command
+    (binary_expression
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (regex))
+      (unary_expression
+        (test_operator)
+        (word)))))
