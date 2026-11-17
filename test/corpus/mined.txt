@@ -343,3 +343,41 @@ case $x in --only=*' '*) :;; esac
       (command
         (command_name
           (word))))))
+
+================================================================================
+Here-string after a file redirection
+================================================================================
+
+cat > "$f" <<< "$csr"
+foo 2>&1 <<<"$x" | bar
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (file_redirect
+      (string
+        (simple_expansion
+          (variable_name))))
+    (herestring_redirect
+      (string
+        (simple_expansion
+          (variable_name)))))
+  (pipeline
+    (redirected_statement
+      (command
+        (command_name
+          (word)))
+      (file_redirect
+        (file_descriptor)
+        (number))
+      (herestring_redirect
+        (string
+          (simple_expansion
+            (variable_name)))))
+    (command
+      (command_name
+        (word)))))

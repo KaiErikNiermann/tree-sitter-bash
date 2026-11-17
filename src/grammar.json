@@ -259,7 +259,7 @@
                   "type": "FIELD",
                   "name": "redirect",
                   "content": {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
                         "type": "REPEAT1",
@@ -275,6 +275,13 @@
                               "name": "heredoc_redirect"
                             }
                           ]
+                        }
+                      },
+                      {
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "herestring_redirect"
                         }
                       }
                     ]

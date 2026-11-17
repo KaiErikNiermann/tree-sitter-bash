@@ -182,11 +182,13 @@ module.exports = grammar({
     redirected_statement: $ => prec.dynamic(-1, prec.right(-1, choice(
       seq(
         field('body', $._statement),
-        field('redirect', choice(
+        field('redirect', seq(
           repeat1(choice(
             $.file_redirect,
             $.heredoc_redirect,
           )),
+          // cat > f <<< "$x": here-strings after the redirections (compix patch)
+          repeat($.herestring_redirect),
         )),
       ),
       seq(
