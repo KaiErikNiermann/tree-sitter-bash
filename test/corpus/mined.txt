@@ -811,3 +811,46 @@ X=1 >file;
       (number))
     (file_redirect
       (word))))
+
+================================================================================
+Default word with a semicolon after an expansion part
+================================================================================
+
+echo "${out:+${out};}1"
+out=${out:+$out;}1
+echo ${x};echo ${y}
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (string
+      (expansion
+        (variable_name)
+        (concatenation
+          (expansion
+            (variable_name))
+          (word)))
+      (string_content)))
+  (variable_assignment
+    (variable_name)
+    (concatenation
+      (expansion
+        (variable_name)
+        (concatenation
+          (simple_expansion
+            (variable_name))
+          (word)))
+      (number)))
+  (command
+    (command_name
+      (word))
+    (expansion
+      (variable_name)))
+  (command
+    (command_name
+      (word))
+    (expansion
+      (variable_name))))

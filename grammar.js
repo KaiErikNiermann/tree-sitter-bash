@@ -99,6 +99,7 @@ module.exports = grammar({
     /\n/,
     '(',
     'esac',
+    $._expansion_concat,
     $.__error_recovery,
   ],
 
@@ -1093,7 +1094,7 @@ module.exports = grammar({
         $.process_substitution,
       ),
       repeat1(seq(
-        choice($._concat, alias(/`\s*`/, '``')),
+        choice($._expansion_concat, alias(/`\s*`/, '``')),
         choice(
           $.word,
           $.variable_name,

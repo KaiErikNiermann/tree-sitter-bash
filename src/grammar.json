@@ -6658,7 +6658,7 @@
                   "members": [
                     {
                       "type": "SYMBOL",
-                      "name": "_concat"
+                      "name": "_expansion_concat"
                     },
                     {
                       "type": "ALIAS",
@@ -7308,6 +7308,10 @@
     {
       "type": "STRING",
       "value": "esac"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_expansion_concat"
     },
     {
       "type": "SYMBOL",

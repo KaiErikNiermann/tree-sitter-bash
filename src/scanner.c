@@ -35,6 +35,7 @@ enum TokenType {
     NEWLINE,
     OPENING_PAREN,
     ESAC,
+    EXPANSION_CONCAT,
     ERROR_RECOVERY,
 };
 
@@ -347,17 +348,21 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
-    if (valid_symbols[CONCAT] && !in_error_recovery(valid_symbols)) {
+    if ((valid_symbols[CONCAT] || valid_symbols[EXPANSION_CONCAT]) && !in_error_recovery(valid_symbols)) {
         // Inside ${v:-pw ($x)} parentheses are plain text, so a part may be followed by one (compix patch).
-        // ; & | < > stay terminators: { echo ${x}; } also has a closing brace valid after the part.
+        // ; & | < > are text there too (${out:+$out;}1), but only where the grammar says it is inside
+        // ${ }: { echo ${x}; } also has a closing brace valid after the part.
         bool in_expansion_word = valid_symbols[CLOSING_BRACE];
-        if (!(lexer->lookahead == 0 || iswspace(lexer->lookahead) || lexer->lookahead == '>' ||
-              lexer->lookahead == '<' || lexer->lookahead == ';' || lexer->lookahead == '&' ||
-              lexer->lookahead == '|' ||
+        bool in_expansion_concat = valid_symbols[EXPANSION_CONCAT];
+        enum TokenType concat_symbol = in_expansion_concat ? EXPANSION_CONCAT : CONCAT;
+        if (!(lexer->lookahead == 0 || iswspace(lexer->lookahead) ||
+              (!in_expansion_concat && (lexer->lookahead == '>' || lexer->lookahead == '<' ||
+                                        lexer->lookahead == ';' || lexer->lookahead == '&' ||
+                                        lexer->lookahead == '|')) ||
               (!in_expansion_word && (lexer->lookahead == ')' || lexer->lookahead == '(')) ||
               (lexer->lookahead == '}' && valid_symbols[CLOSING_BRACE]) ||
               (lexer->lookahead == ']' && valid_symbols[CLOSING_BRACKET]))) {
-            lexer->result_symbol = CONCAT;
+            lexer->result_symbol = concat_symbol;
             // So for a`b`, we want to return a concat. We check if the
             // 2nd backtick has whitespace after it, and if it does we
             // return concat.
@@ -391,7 +396,7 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
             }
         }
         if (iswspace(lexer->lookahead) && valid_symbols[CLOSING_BRACE] && !valid_symbols[EXPANSION_WORD]) {
-            lexer->result_symbol = CONCAT;
+            lexer->result_symbol = concat_symbol;
             return true;
         }
     }
