@@ -1066,3 +1066,32 @@ while [[ $1 == -*=* ]]; do :; done
       (command
         (command_name
           (word))))))
+
+================================================================================
+A lone minus right of = in test
+================================================================================
+
+[ "$a" = - ]
+[ "$a" = foo ]
+[[ $a = - ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (word)))
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (word)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (word))))

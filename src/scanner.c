@@ -540,6 +540,10 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
                 lexer->result_symbol = EXTGLOB_PATTERN;
                 return true;
             }
+            // [ "$a" = - ]: a lone minus is a word, not an empty regex that swallows it (compix patch).
+            if (!advanced_once && iswspace(lexer->lookahead) && valid_symbols[REGEX_NO_SPACE]) {
+                return false;
+            }
             // [[ $c == -*= ]]: a glob that starts with a minus is a pattern, not `-` and `*=` (compix patch).
             // The `-` is consumed, and the glob code below marks the token end after it.
             if (valid_symbols[EXTGLOB_PATTERN] && !advanced_once &&
