@@ -200,7 +200,16 @@ module.exports = grammar({
         )),
       ),
       seq(
-        field('body', choice($.if_statement, $.while_statement)),
+        // (cmd) <<< x, { cmd; } <<< x, for and case too (compix patch; upstream only if and while)
+        field('body', choice(
+          $.if_statement,
+          $.while_statement,
+          $.subshell,
+          $.compound_statement,
+          $.for_statement,
+          $.c_style_for_statement,
+          $.case_statement,
+        )),
         $.herestring_redirect,
       ),
       field('redirect', repeat1($._redirect)),

@@ -948,3 +948,56 @@ case x in @(a|[ab])) ;; esac
     (word)
     (case_item
       (extglob_pattern))))
+
+================================================================================
+Here-string after a subshell or a compound command
+================================================================================
+
+x=$( (echo a) <<< "${C[@]}")
+{ echo a; } <<< b
+for i in a; do :; done <<< b
+case x in a) ;; esac <<< b
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (command_substitution
+      (redirected_statement
+        (subshell
+          (command
+            (command_name
+              (word))
+            (word)))
+        (herestring_redirect
+          (string
+            (expansion
+              (subscript
+                (variable_name)
+                (word))))))))
+  (redirected_statement
+    (compound_statement
+      (command
+        (command_name
+          (word))
+        (word)))
+    (herestring_redirect
+      (word)))
+  (redirected_statement
+    (for_statement
+      (variable_name)
+      (word)
+      (do_group
+        (command
+          (command_name
+            (word)))))
+    (herestring_redirect
+      (word)))
+  (redirected_statement
+    (case_statement
+      (word)
+      (case_item
+        (word)))
+    (herestring_redirect
+      (word))))
