@@ -245,6 +245,34 @@
           "type": "CHOICE",
           "members": [
             {
+              "type": "PREC",
+              "value": 1,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "FIELD",
+                    "name": "body",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "variable_assignment"
+                    }
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "redirect",
+                    "content": {
+                      "type": "REPEAT1",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "file_redirect"
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "type": "SEQ",
               "members": [
                 {
@@ -7145,6 +7173,14 @@
     ],
     [
       "redirected_statement",
+      "command"
+    ],
+    [
+      "redirected_statement"
+    ],
+    [
+      "redirected_statement",
+      "list",
       "command"
     ],
     [

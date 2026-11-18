@@ -769,3 +769,45 @@ Quoted brackets and spaces after = in a test
       (unary_expression
         (test_operator)
         (word)))))
+
+================================================================================
+Assignment followed by a redirection
+================================================================================
+
+HISTSIZE=-1 2> /dev/null || true
+a && X=1 <in; b
+X=1 >file;
+
+--------------------------------------------------------------------------------
+
+(program
+  (list
+    (redirected_statement
+      (variable_assignment
+        (variable_name)
+        (number))
+      (file_redirect
+        (file_descriptor)
+        (word)))
+    (command
+      (command_name
+        (word))))
+  (list
+    (command
+      (command_name
+        (word)))
+    (redirected_statement
+      (variable_assignment
+        (variable_name)
+        (number))
+      (file_redirect
+        (word))))
+  (command
+    (command_name
+      (word)))
+  (redirected_statement
+    (variable_assignment
+      (variable_name)
+      (number))
+    (file_redirect
+      (word))))

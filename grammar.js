@@ -49,6 +49,8 @@ module.exports = grammar({
     [$._expression, $.command_name],
     [$.command, $.variable_assignments],
     [$.redirected_statement, $.command],
+    [$.redirected_statement],
+    [$.redirected_statement, $.list, $.command],
     [$.redirected_statement, $.command_substitution],
     [$.function_definition, $.command_name],
     [$.pipeline],
@@ -180,6 +182,11 @@ module.exports = grammar({
     )),
 
     redirected_statement: $ => prec.dynamic(-1, prec.right(-1, choice(
+      // X=1 >file: one assignment, then redirections (compix patch)
+      prec(1, seq(
+        field('body', $.variable_assignment),
+        field('redirect', repeat1($.file_redirect)),
+      )),
       seq(
         field('body', $._statement),
         field('redirect', seq(
