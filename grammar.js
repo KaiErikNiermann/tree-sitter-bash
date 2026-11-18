@@ -766,6 +766,8 @@ module.exports = grammar({
       alias($._arithmetic_postfix_expression, $.postfix_expression),
       alias($._arithmetic_parenthesized_expression, $.parenthesized_expression),
       $.command_substitution,
+      // (( $((a + (b/4))) < c )): an arithmetic expansion inside arithmetic (compix patch)
+      $.arithmetic_expansion,
     )),
 
     _arithmetic_hex: $ => seq(/-?0x/, choice($.simple_expansion, $.expansion, $.command_substitution)),

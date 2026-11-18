@@ -1001,3 +1001,37 @@ case x in a) ;; esac <<< b
         (word)))
     (herestring_redirect
       (word))))
+
+================================================================================
+Arithmetic expansion inside arithmetic
+================================================================================
+
+(( $((curr_size + (curr_size/4))) < space_left_on_device )) && c=1
+x=$(( $((a+1)) * 2 ))
+
+--------------------------------------------------------------------------------
+
+(program
+  (list
+    (compound_statement
+      (binary_expression
+        (arithmetic_expansion
+          (binary_expression
+            (variable_name)
+            (parenthesized_expression
+              (binary_expression
+                (variable_name)
+                (number)))))
+        (variable_name)))
+    (variable_assignment
+      (variable_name)
+      (number)))
+  (variable_assignment
+    (variable_name)
+    (arithmetic_expansion
+      (binary_expression
+        (arithmetic_expansion
+          (binary_expression
+            (variable_name)
+            (number)))
+        (number)))))

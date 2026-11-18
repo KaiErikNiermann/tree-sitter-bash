@@ -178,6 +178,10 @@
       "required": true,
       "types": [
         {
+          "type": "arithmetic_expansion",
+          "named": true
+        },
+        {
           "type": "binary_expression",
           "named": true
         },
@@ -261,6 +265,10 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "arithmetic_expansion",
             "named": true
           },
           {
@@ -453,6 +461,10 @@
           },
           {
             "type": "ansi_c_string",
+            "named": true
+          },
+          {
+            "type": "arithmetic_expansion",
             "named": true
           },
           {
@@ -939,6 +951,10 @@
       "types": [
         {
           "type": "_statement",
+          "named": true
+        },
+        {
+          "type": "arithmetic_expansion",
           "named": true
         },
         {
@@ -1694,6 +1710,10 @@
           "named": true
         },
         {
+          "type": "arithmetic_expansion",
+          "named": true
+        },
+        {
           "type": "command_substitution",
           "named": true
         },
@@ -1772,6 +1792,10 @@
       "types": [
         {
           "type": "_expression",
+          "named": true
+        },
+        {
+          "type": "arithmetic_expansion",
           "named": true
         },
         {
@@ -2008,6 +2032,10 @@
             "named": true
           },
           {
+            "type": "arithmetic_expansion",
+            "named": true
+          },
+          {
             "type": "command_substitution",
             "named": true
           },
@@ -2050,6 +2078,10 @@
             "named": true
           },
           {
+            "type": "arithmetic_expansion",
+            "named": true
+          },
+          {
             "type": "command_substitution",
             "named": true
           },
@@ -2089,6 +2121,10 @@
         "types": [
           {
             "type": "_expression",
+            "named": true
+          },
+          {
+            "type": "arithmetic_expansion",
             "named": true
           },
           {
@@ -2206,6 +2242,10 @@
       "types": [
         {
           "type": "_expression",
+          "named": true
+        },
+        {
+          "type": "arithmetic_expansion",
           "named": true
         },
         {
