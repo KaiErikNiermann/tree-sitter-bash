@@ -1035,3 +1035,34 @@ x=$(( $((a+1)) * 2 ))
             (variable_name)
             (number)))
         (number)))))
+
+================================================================================
+A glob that starts with a minus
+================================================================================
+
+[[ $c == -*= || $c != -?x ]]
+while [[ $1 == -*=* ]]; do :; done
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (extglob_pattern))
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (extglob_pattern))))
+  (while_statement
+    (test_command
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (extglob_pattern)))
+    (do_group
+      (command
+        (command_name
+          (word))))))

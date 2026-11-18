@@ -348,6 +348,8 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
 }
 
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    // set when the test-operator code has already consumed the first character of a glob (compix patch)
+    bool glob_first_consumed = false;
     if ((valid_symbols[CONCAT] || valid_symbols[EXPANSION_CONCAT]) && !in_error_recovery(valid_symbols)) {
         // Inside ${v:-pw ($x)} parentheses are plain text, so a part may be followed by one (compix patch).
         // ; & | < > are text there too (${out:+$out;}1), but only where the grammar says it is inside
@@ -537,6 +539,13 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
             if (iswspace(lexer->lookahead) && valid_symbols[EXTGLOB_PATTERN]) {
                 lexer->result_symbol = EXTGLOB_PATTERN;
                 return true;
+            }
+            // [[ $c == -*= ]]: a glob that starts with a minus is a pattern, not `-` and `*=` (compix patch).
+            // The `-` is consumed, and the glob code below marks the token end after it.
+            if (valid_symbols[EXTGLOB_PATTERN] && !advanced_once &&
+                (lexer->lookahead == '*' || lexer->lookahead == '?' || lexer->lookahead == '[')) {
+                glob_first_consumed = true;
+                goto extglob_pattern;
             }
         }
 
@@ -939,7 +948,7 @@ extglob_pattern:
 
             lexer->mark_end(lexer);
             bool was_non_alpha = !iswalpha(lexer->lookahead);
-            if (lexer->lookahead != '[') {
+            if (!glob_first_consumed && lexer->lookahead != '[') {
                 // no esac
                 if (lexer->lookahead == 'e') {
                     lexer->mark_end(lexer);
