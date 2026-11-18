@@ -915,7 +915,9 @@ extglob_pattern:
 
         if (lexer->lookahead == '?' || lexer->lookahead == '*' || lexer->lookahead == '+' || lexer->lookahead == '@' ||
             lexer->lookahead == '!' || lexer->lookahead == '-' || lexer->lookahead == ')' || lexer->lookahead == '\\' ||
-            lexer->lookahead == '.' || lexer->lookahead == '[' || (iswalpha(lexer->lookahead))) {
+            lexer->lookahead == '.' || lexer->lookahead == '[' ||
+            // the `]` after a quoted part: *["$b"] (compix patch)
+            lexer->lookahead == ']' || (iswalpha(lexer->lookahead))) {
             if (lexer->lookahead == '\\') {
                 advance(lexer);
                 if ((iswspace(lexer->lookahead) || lexer->lookahead == '"') && lexer->lookahead != '\r' &&

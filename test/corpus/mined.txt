@@ -854,3 +854,71 @@ echo ${x};echo ${y}
       (word))
     (expansion
       (variable_name))))
+
+================================================================================
+Quoted expansion inside a bracket glob
+================================================================================
+
+if [[ $space || $rword == *["$breaks"] || $word == ["$breaks"]* ]]; then :; fi
+if [[ $REPLY == ["$specialchars"] ]]; then :; fi
+case $x in
+  ["$seps"]) ;;
+  *["$seps"]) ;;
+esac
+
+--------------------------------------------------------------------------------
+
+(program
+  (if_statement
+    (test_command
+      (binary_expression
+        (binary_expression
+          (simple_expansion
+            (variable_name))
+          (binary_expression
+            (simple_expansion
+              (variable_name))
+            (extglob_pattern)
+            (string
+              (simple_expansion
+                (variable_name)))
+            (extglob_pattern)))
+        (binary_expression
+          (simple_expansion
+            (variable_name))
+          (extglob_pattern)
+          (string
+            (simple_expansion
+              (variable_name)))
+          (extglob_pattern))))
+    (command
+      (command_name
+        (word))))
+  (if_statement
+    (test_command
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (extglob_pattern)
+        (string
+          (simple_expansion
+            (variable_name)))
+        (extglob_pattern)))
+    (command
+      (command_name
+        (word))))
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (string
+        (simple_expansion
+          (variable_name)))
+      (extglob_pattern))
+    (case_item
+      (extglob_pattern)
+      (string
+        (simple_expansion
+          (variable_name)))
+      (extglob_pattern))))
