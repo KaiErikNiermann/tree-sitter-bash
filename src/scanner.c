@@ -1066,6 +1066,8 @@ extglob_pattern:
                         lexer->result_symbol = EXTGLOB_PATTERN;
                         return true;
                     }
+                    // @(a|[12]>): the character after `|` still opens or closes a group (compix patch)
+                    continue;
                 }
 
                 if (!state.done) {

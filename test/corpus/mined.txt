@@ -922,3 +922,29 @@ esac
         (simple_expansion
           (variable_name)))
       (extglob_pattern))))
+
+================================================================================
+Bracket after a bar inside an extended glob
+================================================================================
+
+[[ $prev == @(<|>|>>|[12]>|[12]>>) ]]
+[[ $p == @(a|(b)|[cd]) ]]
+case x in @(a|[ab])) ;; esac
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (extglob_pattern)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (extglob_pattern)))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern))))
