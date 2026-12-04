@@ -202,7 +202,10 @@ static inline bool scan_bare_dollar(TSLexer *lexer) {
         advance(lexer);
         lexer->result_symbol = BARE_DOLLAR;
         lexer->mark_end(lexer);
-        return iswspace(lexer->lookahead) || lexer->eof(lexer) || lexer->lookahead == '\"';
+        // grep -q 404$; a `$` before an operator is a literal too (compix patch).
+        return iswspace(lexer->lookahead) || lexer->eof(lexer) || lexer->lookahead == '\"' ||
+               lexer->lookahead == ';' || lexer->lookahead == '&' || lexer->lookahead == '|' ||
+               lexer->lookahead == '<' || lexer->lookahead == '>' || lexer->lookahead == ')';
     }
 
     return false;
