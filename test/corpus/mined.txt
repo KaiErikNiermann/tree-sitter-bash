@@ -1095,3 +1095,32 @@ A lone minus right of = in test
       (simple_expansion
         (variable_name))
       (word))))
+
+================================================================================
+A $$ at the end of a word before a blank
+================================================================================
+
+echo /tmp/x.$$ done
+rm a.$$; echo
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (word)
+      (simple_expansion
+        (special_variable_name)))
+    (word))
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (word)
+      (simple_expansion
+        (special_variable_name))))
+  (command
+    (command_name
+      (word))))

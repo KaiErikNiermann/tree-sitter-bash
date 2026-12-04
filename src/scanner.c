@@ -350,6 +350,8 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
 static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     // set when the test-operator code has already consumed the first character of a glob (compix patch)
     bool glob_first_consumed = false;
+    // set when scan_bare_dollar has run once in this call (compix patch)
+    bool bare_dollar_tried = false;
     if ((valid_symbols[CONCAT] || valid_symbols[EXPANSION_CONCAT]) && !in_error_recovery(valid_symbols)) {
         // Inside ${v:-pw ($x)} parentheses are plain text, so a part may be followed by one (compix patch).
         // ; & | < > are text there too (${out:+$out;}1), but only where the grammar says it is inside
@@ -553,8 +555,11 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
             }
         }
 
-        if (valid_symbols[BARE_DOLLAR] && !in_error_recovery(valid_symbols) && scan_bare_dollar(lexer)) {
-            return true;
+        if (valid_symbols[BARE_DOLLAR] && !in_error_recovery(valid_symbols)) {
+            bare_dollar_tried = true;
+            if (scan_bare_dollar(lexer)) {
+                return true;
+            }
         }
     }
 
@@ -709,7 +714,9 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
         return false;
     }
 
-    if (valid_symbols[BARE_DOLLAR] && !in_error_recovery(valid_symbols) && scan_bare_dollar(lexer)) {
+    // a.$$ x: the first try has already advanced over one `$`; a second try would read the
+    // next `$` as bare and swallow both (compix patch).
+    if (valid_symbols[BARE_DOLLAR] && !bare_dollar_tried && !in_error_recovery(valid_symbols) && scan_bare_dollar(lexer)) {
         return true;
     }
 
