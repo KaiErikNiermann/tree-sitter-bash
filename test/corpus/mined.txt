@@ -1277,3 +1277,39 @@ unsetenv() { :; }
       (command
         (command_name
           (word))))))
+
+================================================================================
+Plain text after a quoted part of a pattern
+================================================================================
+
+case $x in
+  *"$v"_*) ;;
+  *"a"x) ;;
+esac
+[[ $p == */${v}/pkg* ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)
+      (string
+        (simple_expansion
+          (variable_name)))
+      (word))
+    (case_item
+      (extglob_pattern)
+      (string
+        (string_content))
+      (word)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (extglob_pattern)
+      (expansion
+        (variable_name))
+      (word))))

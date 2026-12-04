@@ -1156,7 +1156,8 @@ module.exports = grammar({
         // any number of quoted parts: *"a"*"b"* (compix patch; upstream takes one)
         repeat1(seq(
           choice($.string, $.raw_string, $.ansi_c_string, $.simple_expansion, $.expansion, $.command_substitution),
-          optional($.extglob_pattern),
+          // the part after a quoted part may be plain text: *"$v"_*, *"a"x (compix patch)
+          optional(choice($.extglob_pattern, seq($.word, optional($.extglob_pattern)))),
         )),
       ),
     ),
