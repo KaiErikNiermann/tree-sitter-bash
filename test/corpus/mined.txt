@@ -2320,3 +2320,54 @@ echo \  x
       (word))
     (word)
     (word)))
+
+================================================================================
+A subscript inside a subscript
+================================================================================
+
+((a[b[i]]))
+echo $((a[b[i]]))
+x=${a[b[i]]}
+a[b[i]]=3
+echo ${a[RANDOM%3]}
+
+--------------------------------------------------------------------------------
+
+(program
+  (compound_statement
+    (subscript
+      (variable_name)
+      (subscript
+        (variable_name)
+        (word))))
+  (command
+    (command_name
+      (word))
+    (arithmetic_expansion
+      (subscript
+        (variable_name)
+        (subscript
+          (variable_name)
+          (word)))))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (subscript
+        (variable_name)
+        (subscript
+          (variable_name)
+          (word)))))
+  (variable_assignment
+    (subscript
+      (variable_name)
+      (subscript
+        (variable_name)
+        (word)))
+    (number))
+  (command
+    (command_name
+      (word))
+    (expansion
+      (subscript
+        (variable_name)
+        (word)))))

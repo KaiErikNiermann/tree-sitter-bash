@@ -106,6 +106,7 @@ module.exports = grammar({
     $._backtick_close,
     // the scanner returns a comment itself inside backticks, where it ends at the closing backtick
     $.comment,
+    $._subscript_name,
     $.__error_recovery,
   ],
 
@@ -579,13 +580,12 @@ module.exports = grammar({
     // redirected_statement later in the alternative (compix patch)
     variable_assignments: $ => prec.dynamic(10, seq($.variable_assignment, repeat1($.variable_assignment))),
 
-    subscript: $ => seq(
-      field('name', $.variable_name),
-      '[',
-      field('index', choice($._literal, $.binary_expression, $.unary_expression, $.compound_statement, $.subshell)),
-      optional($._concat),
-      ']',
-      optional($._concat),
+    subscript: $ => subscriptRule($, $.variable_name, alias($._nested_subscript, $.subscript)),
+
+    // a[b[i]]: a subscript inside a subscript; the inner name is an external token that is only
+    // read when a `[` follows it, so that a plain word in an index still lexes as a word (compix patch)
+    _nested_subscript: $ => subscriptRule(
+      $, alias($._subscript_name, $.variable_name), alias($._nested_subscript, $.subscript),
     ),
 
     file_redirect: $ => prec.left(seq(
@@ -1295,6 +1295,18 @@ module.exports = grammar({
     _terminator: _ => choice(';', ';;', /\n/, '&'),
   },
 });
+
+// The subscript `name[index]`, shared by the outer and the nested form (compix patch)
+function subscriptRule($, name, nested) {
+  return prec.right(seq(
+    field('name', name),
+    '[',
+    field('index', choice($._literal, $.binary_expression, $.unary_expression, $.compound_statement, $.subshell, nested)),
+    optional($._concat),
+    ']',
+    optional($._concat),
+  ));
+}
 
 /**
  * Returns a regular expression that matches any character except the ones

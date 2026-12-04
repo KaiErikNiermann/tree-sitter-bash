@@ -2003,6 +2003,10 @@
             "named": true
           },
           {
+            "type": "subscript",
+            "named": true
+          },
+          {
             "type": "subshell",
             "named": true
           },
