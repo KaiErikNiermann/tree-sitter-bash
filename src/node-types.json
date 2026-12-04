@@ -1534,6 +1534,10 @@
       "required": true,
       "types": [
         {
+          "type": "_statement",
+          "named": true
+        },
+        {
           "type": "heredoc_body",
           "named": true
         },
@@ -1543,10 +1547,6 @@
         },
         {
           "type": "heredoc_start",
-          "named": true
-        },
-        {
-          "type": "pipeline",
           "named": true
         }
       ]

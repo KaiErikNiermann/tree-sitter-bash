@@ -1668,3 +1668,77 @@ grep -q 404$; echo foo$
       (word))
     (concatenation
       (word))))
+
+================================================================================
+Heredoc followed by more of its line
+================================================================================
+
+cat <<'EOF'; echo done
+hello
+EOF
+cat <<EOF >f; echo d; ls &
+hi
+EOF
+cat <<EOF 2>&1 | tail -1
+hi
+EOF
+f <<EOF &
+hi
+EOF
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (command
+        (command_name
+          (word))
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (file_redirect
+        (word))
+      (command
+        (command_name
+          (word))
+        (word))
+      (command
+        (command_name
+          (word)))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (file_redirect
+        (file_descriptor)
+        (number))
+      (pipeline
+        (command
+          (command_name
+            (word))
+          (number)))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))))

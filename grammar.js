@@ -574,10 +574,16 @@ module.exports = grammar({
         alias($._heredoc_pipeline, $.pipeline),
         seq(
           field('redirect', repeat1($._redirect)),
-          optional($._heredoc_expression),
+          optional(choice(
+            $._heredoc_expression,
+            // cat <<EOF 2>&1 | tail (compix patch)
+            alias($._heredoc_pipeline, $.pipeline),
+            $._heredoc_list,
+          )),
         ),
         $._heredoc_expression,
-        $._heredoc_command,
+        seq($._heredoc_command, optional($._heredoc_list)),
+        $._heredoc_list,
       )),
       /\n/,
       choice($._heredoc_body, $._simple_heredoc_body),
@@ -594,6 +600,16 @@ module.exports = grammar({
     ),
 
     _heredoc_command: $ => repeat1(field('argument', $._literal)),
+
+    // cat <<EOF; echo done, f <<EOF &: the rest of the heredoc's line after ; or & (compix patch)
+    _heredoc_list: $ => seq(
+      choice(';', '&'),
+      optional(seq(
+        $._statement,
+        repeat(seq(choice(';', '&'), $._statement)),
+        optional(choice(';', '&')),
+      )),
+    ),
 
     _heredoc_body: $ => seq(
       $.heredoc_body,
