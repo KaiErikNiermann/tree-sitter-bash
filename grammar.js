@@ -901,7 +901,9 @@ module.exports = grammar({
           $._extglob_word,
         ),
       )),
-      optional(seq($._concat, '$')),
+      // A literal $ at the end of a word is the external _bare_dollar above, which looks at the
+      // next character; a plain '$' here let `$A/$B/` end at the second $ and read `B/` as a new
+      // argument (compix patch).
     )),
 
     _special_character: _ => token(prec(-1, choice('{', '}', '[', ']'))),

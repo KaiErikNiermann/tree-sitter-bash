@@ -202,10 +202,14 @@ static inline bool scan_bare_dollar(TSLexer *lexer) {
         advance(lexer);
         lexer->result_symbol = BARE_DOLLAR;
         lexer->mark_end(lexer);
-        // grep -q 404$; a `$` before an operator is a literal too (compix patch).
-        return iswspace(lexer->lookahead) || lexer->eof(lexer) || lexer->lookahead == '\"' ||
-               lexer->lookahead == ';' || lexer->lookahead == '&' || lexer->lookahead == '|' ||
-               lexer->lookahead == '<' || lexer->lookahead == '>' || lexer->lookahead == ')';
+        // grep -q 404$, sed s/x$/y/: a `$` that cannot start an expansion is a literal (compix patch;
+        // upstream took it only before a blank or a quote).
+        int32_t c = lexer->lookahead;
+        if (lexer->eof(lexer) || c == '\"') {
+            return true;
+        }
+        return !(iswalnum(c) || c == '_' || c == '{' || c == '(' || c == '[' || c == '\'' || c == '@' ||
+                 c == '*' || c == '#' || c == '?' || c == '-' || c == '$' || c == '!' || c == '`');
     }
 
     return false;

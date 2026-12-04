@@ -1611,3 +1611,60 @@ OPTS="$OPTS ${value//'/\\'}"
       (expansion
         (variable_name)
         (regex)))))
+
+================================================================================
+Literal and expanded dollars inside a word
+================================================================================
+
+echo $FOO/$BAR/
+echo ${p}_$1 x.$$
+sed s/[0-9]*$/0/
+grep -q 404$; echo foo$
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (simple_expansion
+        (variable_name))
+      (word)
+      (simple_expansion
+        (variable_name))
+      (word)))
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (expansion
+        (variable_name))
+      (word)
+      (simple_expansion
+        (variable_name)))
+    (concatenation
+      (word)
+      (simple_expansion
+        (special_variable_name))))
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (word)
+      (word)
+      (word)
+      (word)
+      (word)
+      (word)))
+  (command
+    (command_name
+      (word))
+    (word)
+    (concatenation
+      (number)))
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (word))))
