@@ -102,6 +102,10 @@ module.exports = grammar({
     '(',
     'esac',
     $._expansion_concat,
+    $._backtick_enter,
+    $._backtick_close,
+    // the scanner returns a comment itself inside backticks, where it ends at the closing backtick
+    $.comment,
     $.__error_recovery,
   ],
 
@@ -1220,8 +1224,10 @@ module.exports = grammar({
     command_substitution: $ => choice(
       seq('$(', $._statements, ')'),
       seq('$(', field('redirect', $.file_redirect), ')'),
-      prec(1, seq('`', $._statements, '`')),
-      seq('$`', $._statements, '`'),
+      // `echo a # c` b: the scanner knows it is inside backticks, where a comment ends at the closing
+      // backtick, and the body may hold only a comment (compix patch)
+      prec(1, seq('`', $._backtick_enter, optional($._statements), alias($._backtick_close, '`'))),
+      seq('$`', $._backtick_enter, $._statements, alias($._backtick_close, '`')),
       // bash 5.3: ${ cmd; } and ${| cmd; }, `${` then a blank, newline or | (compix patch)
       seq(
         alias(token(seq('${', /[ \t\n|]/)), '${'),

@@ -7385,10 +7385,27 @@
               },
               {
                 "type": "SYMBOL",
-                "name": "_statements"
+                "name": "_backtick_enter"
               },
               {
-                "type": "STRING",
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_statements"
+                  },
+                  {
+                    "type": "BLANK"
+                  }
+                ]
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_backtick_close"
+                },
+                "named": false,
                 "value": "`"
               }
             ]
@@ -7403,10 +7420,19 @@
             },
             {
               "type": "SYMBOL",
+              "name": "_backtick_enter"
+            },
+            {
+              "type": "SYMBOL",
               "name": "_statements"
             },
             {
-              "type": "STRING",
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_backtick_close"
+              },
+              "named": false,
               "value": "`"
             }
           ]
@@ -7992,6 +8018,18 @@
     {
       "type": "SYMBOL",
       "name": "_expansion_concat"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_backtick_enter"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_backtick_close"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "comment"
     },
     {
       "type": "SYMBOL",

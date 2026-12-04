@@ -36,6 +36,9 @@ enum TokenType {
     OPENING_PAREN,
     ESAC,
     EXPANSION_CONCAT,
+    BACKTICK_ENTER,
+    BACKTICK_CLOSE,
+    BACKTICK_COMMENT,
     ERROR_RECOVERY,
 };
 
@@ -408,7 +411,7 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
     }
 }
 
-static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     // set when the test-operator code has already consumed the first character of a glob (compix patch)
     bool glob_first_consumed = false;
     // set when scan_bare_dollar has run once in this call (compix patch)
@@ -428,22 +431,20 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
               (lexer->lookahead == '}' && valid_symbols[CLOSING_BRACE]) ||
               (lexer->lookahead == ']' && valid_symbols[CLOSING_BRACKET]))) {
             lexer->result_symbol = concat_symbol;
-            // So for a`b`, we want to return a concat. We check if the
-            // 2nd backtick has whitespace after it, and if it does we
-            // return concat.
+            // a`b`c: outside backticks a backtick opens a substitution, which goes on the word; inside
+            // them it is the closing one, which does not (compix patch; upstream guessed from the
+            // character after the next backtick, so a`b`c was split into two words)
+            // A pair holding only blanks ("a"`<newline>`"b") is the '``' joiner of the grammar instead.
             if (lexer->lookahead == '`') {
-                lexer->mark_end(lexer);
-                advance(lexer);
-                while (lexer->lookahead != '`' && !lexer->eof(lexer)) {
-                    advance(lexer);
-                }
-                if (lexer->eof(lexer)) {
+                if (valid_symbols[BACKTICK_CLOSE]) {
                     return false;
                 }
-                if (lexer->lookahead == '`') {
+                lexer->mark_end(lexer);
+                advance(lexer);
+                while (iswspace(lexer->lookahead)) {
                     advance(lexer);
                 }
-                return iswspace(lexer->lookahead) || lexer->eof(lexer);
+                return lexer->lookahead != '`' && !lexer->eof(lexer);
             }
             // strings w/ expansions that contains escaped quotes or
             // backslashes need this to return a concat
@@ -1417,6 +1418,52 @@ brace_start:
     }
 
     return false;
+}
+
+// Inside backticks a comment ends at the closing backtick, because bash cuts the backtick body out
+// first: echo `echo hey # comment` there. The grammar makes the closing backtick valid only inside a
+// backtick body, so the scanner keeps no state of its own for it: state would stay set after an
+// error inside the body and spoil the rest of the file (compix patch).
+static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    if (in_error_recovery(valid_symbols)) {
+        return scan_tokens(scanner, lexer, valid_symbols);
+    }
+    if (valid_symbols[BACKTICK_ENTER]) {
+        lexer->result_symbol = BACKTICK_ENTER;
+        return true;
+    }
+    bool symbols_after_blank[ERROR_RECOVERY + 1];
+    if (valid_symbols[BACKTICK_CLOSE]) {
+        bool skipped = false;
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+            skip(lexer);
+            skipped = true;
+        }
+        if (lexer->lookahead == '`') {
+            advance(lexer);
+            lexer->result_symbol = BACKTICK_CLOSE;
+            return true;
+        }
+        // A # starts a comment after a blank, or where no word part could continue (right after the
+        // opening backtick or a ;), not inside a word as in a#b.
+        if (lexer->lookahead == '#' &&
+            (skipped || !(valid_symbols[CONCAT] || valid_symbols[EXPANSION_CONCAT]))) {
+            while (lexer->lookahead != '\n' && lexer->lookahead != '`' && !lexer->eof(lexer)) {
+                advance(lexer);
+            }
+            lexer->mark_end(lexer);
+            lexer->result_symbol = BACKTICK_COMMENT;
+            return true;
+        }
+        if (skipped) {
+            // a blank was skipped, so nothing can be concatenated to the previous token any more
+            memcpy(symbols_after_blank, valid_symbols, sizeof(symbols_after_blank));
+            symbols_after_blank[CONCAT] = false;
+            symbols_after_blank[EXPANSION_CONCAT] = false;
+            valid_symbols = symbols_after_blank;
+        }
+    }
+    return scan_tokens(scanner, lexer, valid_symbols);
 }
 
 void *tree_sitter_bash_external_scanner_create() {
