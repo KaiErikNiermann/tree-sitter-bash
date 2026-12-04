@@ -3243,6 +3243,52 @@
                             {
                               "type": "SYMBOL",
                               "name": "_heredoc_expression"
+                            },
+                            {
+                              "type": "SEQ",
+                              "members": [
+                                {
+                                  "type": "FIELD",
+                                  "name": "redirect",
+                                  "content": {
+                                    "type": "REPEAT1",
+                                    "content": {
+                                      "type": "SYMBOL",
+                                      "name": "_redirect"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "CHOICE",
+                                  "members": [
+                                    {
+                                      "type": "CHOICE",
+                                      "members": [
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_heredoc_list"
+                                        },
+                                        {
+                                          "type": "ALIAS",
+                                          "content": {
+                                            "type": "SYMBOL",
+                                            "name": "_heredoc_pipeline"
+                                          },
+                                          "named": true,
+                                          "value": "pipeline"
+                                        },
+                                        {
+                                          "type": "SYMBOL",
+                                          "name": "_heredoc_expression"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "BLANK"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         },

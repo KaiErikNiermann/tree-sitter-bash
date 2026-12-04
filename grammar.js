@@ -634,6 +634,16 @@ module.exports = grammar({
           $._heredoc_list,
           alias($._heredoc_pipeline, $.pipeline),
           $._heredoc_expression,
+          // cat <<EOF x >f | wc: redirections after the arguments, then the same tail; a word after
+          // a redirection is one more destination, as after a command (compix patch)
+          seq(
+            field('redirect', repeat1($._redirect)),
+            optional(choice(
+              $._heredoc_list,
+              alias($._heredoc_pipeline, $.pipeline),
+              $._heredoc_expression,
+            )),
+          ),
         ))),
         $._heredoc_list,
       )),

@@ -2715,3 +2715,78 @@ EOF
         (word))
       (heredoc_body)
       (heredoc_end))))
+
+================================================================================
+Redirections after the arguments of a heredoc
+================================================================================
+
+cat <<EOF x >f | wc
+x
+EOF
+cat <<EOF x >f y 2>&1
+x
+EOF
+<<EOF cat >f
+x
+EOF
+cat <<EOF x 2>/dev/null; echo z
+x
+EOF
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (file_redirect
+        (word))
+      (pipeline
+        (command
+          (command_name
+            (word))))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (file_redirect
+        (word)
+        (word))
+      (file_redirect
+        (file_descriptor)
+        (number))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (file_redirect
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (file_redirect
+        (file_descriptor)
+        (word))
+      (command
+        (command_name
+          (word))
+        (word))
+      (heredoc_body)
+      (heredoc_end))))
