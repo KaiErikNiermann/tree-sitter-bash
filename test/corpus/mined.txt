@@ -1313,3 +1313,37 @@ esac
       (expansion
         (variable_name))
       (word))))
+
+================================================================================
+Escaped brackets, parens and bars in a pattern
+================================================================================
+
+case $2 in
+  (*\]) ;;
+  *\)) ;;
+  *\|*) ;;
+  *\\) ;;
+  *"$s"\[[0-9]*\]\ *) ;;
+esac
+
+--------------------------------------------------------------------------------
+
+(program
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern))
+    (case_item
+      (extglob_pattern))
+    (case_item
+      (extglob_pattern))
+    (case_item
+      (extglob_pattern))
+    (case_item
+      (extglob_pattern)
+      (string
+        (simple_expansion
+          (variable_name)))
+      (word)
+      (extglob_pattern))))

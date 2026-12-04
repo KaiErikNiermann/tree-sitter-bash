@@ -1128,6 +1128,13 @@ extglob_pattern:
                         advance(lexer);
                         if (iswspace(lexer->lookahead) || lexer->lookahead == '"' || lexer->lookahead == '\'') {
                             advance(lexer);
+                        } else if (lexer->lookahead == ']' || lexer->lookahead == ')' || lexer->lookahead == '}' ||
+                                   lexer->lookahead == '[' || lexer->lookahead == '(' || lexer->lookahead == '{' ||
+                                   lexer->lookahead == '|' || lexer->lookahead == '\\') {
+                            // *\]) and *\[x\]: an escaped bracket or paren is text, not a group, and *\\)
+                            // ends in an escaped backslash, not an escaped paren (compix patch)
+                            state.saw_non_alphadot = true;
+                            advance(lexer);
                         }
                     } else {
                         if (!iswalpha(lexer->lookahead) && lexer->lookahead != '.' && lexer->lookahead != '\\') {
