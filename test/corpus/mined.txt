@@ -3924,3 +3924,46 @@ echo a \
     (command_name
       (word))
     (word)))
+
+================================================================================
+After a pipe time is a command name and -p and -- are arguments
+================================================================================
+
+a | time -p ls
+a |& time -- b
+a | b | time -p -- c
+
+--------------------------------------------------------------------------------
+
+(program
+  (pipeline
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))
+      (word)
+      (word)))
+  (pipeline
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))
+      (word)
+      (word)))
+  (pipeline
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))
+      (word)
+      (word)
+      (word))))

@@ -44,6 +44,7 @@ enum TokenType {
     DOLLAR_PAREN_SUBSHELL,
     LONE_OPERATOR,
     TIME_OPTION,
+    TIME_END_OPTIONS,
     LONE_BACKSLASH,
     EOF_CONTINUATION,
     ERROR_RECOVERY,
@@ -846,6 +847,20 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
 
         if (lexer->lookahead == '-') {
             advance(lexer);
+
+            // `--` alone, after `time` or as the argument of a command named time: the end of time's options.
+            // Anything longer (`--x`, `--${y}`) is no token of ours, and the lexer takes over from the start
+            // of the word (compix patch)
+            if (lexer->lookahead == '-' && valid_symbols[TIME_END_OPTIONS]) {
+                lexer->mark_end(lexer);
+                advance(lexer);
+                if (lexer->lookahead == 0 || iswspace(lexer->lookahead)) {
+                    lexer->mark_end(lexer);
+                    lexer->result_symbol = TIME_END_OPTIONS;
+                    return true;
+                }
+                return false;
+            }
 
             bool advanced_once = false;
             // exactly `-p`: the option of `time`, which is not a test operator where `time` allows it (compix patch)

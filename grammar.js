@@ -135,6 +135,7 @@ module.exports = grammar({
     $._dollar_paren_subshell,
     $._lone_operator,
     $._time_option,
+    $._time_end_options,
     $._lone_backslash,
     $._eof_continuation,
     $.__error_recovery,
@@ -587,7 +588,7 @@ module.exports = grammar({
     timed_pipeline: $ => prec.dynamic(2, prec.right(seq(
       'time',
       optional(choice(alias($._time_option, '-p'), '-p')),
-      optional('--'),
+      optional(alias($._time_end_options, '--')),
       optional($._timed_body),
     ))),
 
@@ -659,6 +660,10 @@ module.exports = grammar({
         repeat(choice(
           field('argument', $._literal),
           field('argument', $._extglob_word),
+          // a | time -p ls: after a pipe `time` is a command name, so its -p is an argument; the scanner
+          // reads -p as the time option wherever the keyword could be (compix patch)
+          field('argument', alias($._time_option, $.word)),
+          field('argument', alias($._time_end_options, $.word)),
           field('argument', alias($._bare_dollar, '$')),
           field('argument', seq(
             choice('=~', '=='),

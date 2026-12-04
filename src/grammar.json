@@ -2637,7 +2637,12 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_time_end_options"
+                  },
+                  "named": false,
                   "value": "--"
                 },
                 {
@@ -2977,6 +2982,32 @@
                       "content": {
                         "type": "SYMBOL",
                         "name": "_extglob_word"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "argument",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_time_option"
+                        },
+                        "named": true,
+                        "value": "word"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "argument",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_time_end_options"
+                        },
+                        "named": true,
+                        "value": "word"
                       }
                     },
                     {
@@ -9131,6 +9162,10 @@
     {
       "type": "SYMBOL",
       "name": "_time_option"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_time_end_options"
     },
     {
       "type": "SYMBOL",
