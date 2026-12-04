@@ -1252,6 +1252,21 @@ extglob_pattern:
                         scanner->last_glob_paren_depth = 0;
                         return state.saw_non_alphadot;
                     }
+                    if (lexer->lookahead == '\'' && state.bracket_depth > 0) {
+                        // *[*_')']: a single-quoted part inside a bracket expression is text, so a
+                        // quoted ) or ] does not end the pattern (compix patch)
+                        advance(lexer);
+                        while (lexer->lookahead != '\'' && lexer->lookahead != '\0' && !lexer->eof(lexer)) {
+                            advance(lexer);
+                        }
+                        if (lexer->lookahead != '\'') {
+                            return false;
+                        }
+                        advance(lexer);
+                        state.saw_non_alphadot = true;
+                        lexer->mark_end(lexer);
+                        continue;
+                    }
                     if (lexer->lookahead == '\\') {
                         if (!iswalpha(lexer->lookahead) && lexer->lookahead != '.' && lexer->lookahead != '\\') {
                             state.saw_non_alphadot = true;

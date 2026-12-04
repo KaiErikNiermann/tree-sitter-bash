@@ -2132,3 +2132,24 @@ ls
   (command
     (command_name
       (word))))
+
+================================================================================
+A quoted paren inside a bracket expression of a glob
+================================================================================
+
+case $x in *[*_')'])  ;; esac
+[[ $x == *[*_')'] ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (case_statement
+    (simple_expansion
+      (variable_name))
+    (case_item
+      (extglob_pattern)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (extglob_pattern))))
