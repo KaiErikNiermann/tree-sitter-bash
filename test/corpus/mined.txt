@@ -3309,3 +3309,89 @@ echo $( (cd x) )
           (command_name
             (word))
           (word))))))
+
+================================================================================
+Negated function definition and C-style for
+================================================================================
+
+! f() { :; }
+! function f () { :; }
+! function f (( 1 ))
+! f() (:)
+! for ((;;)) do :; done
+! for ((i=0;i<3;i++)); do :; done
+if ! f() { :; }; then :; fi
+! f x
+! declare -f build
+
+--------------------------------------------------------------------------------
+
+(program
+  (negated_command
+    (function_definition
+      (word)
+      (compound_statement
+        (command
+          (command_name
+            (word))))))
+  (negated_command
+    (function_definition
+      (word)
+      (compound_statement
+        (command
+          (command_name
+            (word))))))
+  (negated_command
+    (function_definition
+      (word)
+      (compound_statement
+        (number))))
+  (negated_command
+    (function_definition
+      (word)
+      (subshell
+        (command
+          (command_name
+            (word))))))
+  (negated_command
+    (c_style_for_statement
+      (do_group
+        (command
+          (command_name
+            (word))))))
+  (negated_command
+    (c_style_for_statement
+      (variable_assignment
+        (variable_name)
+        (number))
+      (binary_expression
+        (word)
+        (number))
+      (postfix_expression
+        (word))
+      (do_group
+        (command
+          (command_name
+            (word))))))
+  (if_statement
+    (negated_command
+      (function_definition
+        (word)
+        (compound_statement
+          (command
+            (command_name
+              (word))))))
+    (command
+      (command_name
+        (word))))
+  (negated_command
+    (command
+      (command_name
+        (word))
+      (word)))
+  (negated_command
+    (command
+      (command_name
+        (word))
+      (word)
+      (word))))

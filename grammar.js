@@ -42,6 +42,23 @@ const PREC = {
   POSTFIX: 18,
 };
 
+// The body and trailing redirect of a function definition, shared by function_definition and
+// _negated_function_definition (compix patch)
+function functionTail($) {
+  return [
+    field(
+      'body',
+      choice(
+        $.compound_statement,
+        $.subshell,
+        $.test_command,
+        $.if_statement,
+      ),
+    ),
+    field('redirect', optional($._redirect)),
+  ];
+}
+
 module.exports = grammar({
   name: 'bash',
 
@@ -53,6 +70,8 @@ module.exports = grammar({
     [$.redirected_statement, $.list, $.command],
     [$.redirected_statement, $.command_substitution],
     [$.function_definition, $.command_name],
+    // ! f() { :; }: the same word-then-( choice, after !
+    [$._negated_function_definition, $.command_name],
     [$.pipeline],
     // for ... done 3<<<x reads as either redirected_statement form (compix patch)
     [$.herestring_redirect, $._numbered_herestring_redirect],
@@ -443,16 +462,21 @@ module.exports = grammar({
           '(', ')',
         ),
       ),
-      field(
-        'body',
-        choice(
-          $.compound_statement,
-          $.subshell,
-          $.test_command,
-          $.if_statement,
+      ...functionTail($),
+    )),
+
+    // ! f() { :; }: after ! the names of the declaration builtins stay out, since `! declare -f x` is
+    // a command and the keyword token would win over the word (compix patch)
+    _negated_function_definition: $ => prec.right(seq(
+      choice(
+        seq(
+          'function',
+          field('name', $.word),
+          optional(seq('(', ')')),
         ),
+        seq(field('name', $.word), '(', ')'),
       ),
-      field('redirect', optional($._redirect)),
+      ...functionTail($),
     )),
 
     compound_statement: $ => choice(
@@ -514,6 +538,9 @@ module.exports = grammar({
         $.if_statement,
         $.while_statement,
         $.for_statement,
+        // ! for ((;;)) ...; ! f() { :; }: a function definition is a command to bash (compix patch)
+        $.c_style_for_statement,
+        alias($._negated_function_definition, $.function_definition),
       ),
     ),
 

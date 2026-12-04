@@ -1660,6 +1660,10 @@
       "required": true,
       "types": [
         {
+          "type": "c_style_for_statement",
+          "named": true
+        },
+        {
           "type": "case_statement",
           "named": true
         },
@@ -1673,6 +1677,10 @@
         },
         {
           "type": "for_statement",
+          "named": true
+        },
+        {
+          "type": "function_definition",
           "named": true
         },
         {
