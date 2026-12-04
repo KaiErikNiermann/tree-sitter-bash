@@ -2790,3 +2790,47 @@ EOF
         (word))
       (heredoc_body)
       (heredoc_end))))
+
+================================================================================
+A fallthrough terminator on the last case item
+================================================================================
+
+case x in a) :;& esac
+case x in a);&esac
+case x in a) :;;& esac
+case x in a) :;&
+esac
+case x in *) ;;&esac
+
+--------------------------------------------------------------------------------
+
+(program
+  (case_statement
+    (word)
+    (case_item
+      (word)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (word)))
+  (case_statement
+    (word)
+    (case_item
+      (word)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (word)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern))))
