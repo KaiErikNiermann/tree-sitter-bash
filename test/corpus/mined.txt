@@ -1178,3 +1178,26 @@ case $x in a$) ;; esac
     (case_item
       (concatenation
         (word)))))
+
+================================================================================
+A lone -- right of = in test
+================================================================================
+
+[ "${1-}" = -- ]
+[ -- = "$a" ]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (string
+        (expansion
+          (variable_name)))
+      (word)))
+  (test_command
+    (binary_expression
+      (word)
+      (string
+        (simple_expansion
+          (variable_name))))))

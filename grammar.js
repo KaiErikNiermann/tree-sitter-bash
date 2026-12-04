@@ -621,9 +621,10 @@ module.exports = grammar({
 
     _expression: $ => choice(
       $._literal,
-      // A lone - or + is a plain operand in test, as in [ "$x" = - ]
-      // (compix patch; upstream only reads them as operators here).
+      // A lone - or + is a plain operand in test, as in [ "$x" = - ], and so are
+      // -- and ++, as in [ "$1" = -- ] (compix patch; upstream only reads them as operators here).
       prec(-1, alias(tokenLiterals(1, '-', '+'), $.word)),
+      prec(-1, alias(tokenLiterals(1, '--', '++'), $.word)),
       $.unary_expression,
       $.ternary_expression,
       $.binary_expression,
