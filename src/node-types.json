@@ -1346,6 +1346,10 @@
           {
             "type": "concatenation",
             "named": true
+          },
+          {
+            "type": "extglob_pattern",
+            "named": true
           }
         ]
       }
@@ -1589,6 +1593,10 @@
         },
         {
           "type": "concatenation",
+          "named": true
+        },
+        {
+          "type": "extglob_pattern",
           "named": true
         }
       ]

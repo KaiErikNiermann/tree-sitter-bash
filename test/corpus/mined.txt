@@ -3967,3 +3967,58 @@ a | b | time -p -- c
       (word)
       (word)
       (word))))
+
+================================================================================
+Extended globs as redirect destinations
+================================================================================
+
+cmd > *(x).log
+{ a; } > @(x|y).log
+cmd 2<> !(x)
+cmd <<< @(a)
+cmd &> ?(x)
+cmd > >(x)
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    body: (command
+      name: (command_name
+        (word)))
+    redirect: (file_redirect
+      destination: (extglob_pattern)))
+  (redirected_statement
+    body: (compound_statement
+      (command
+        name: (command_name
+          (word))))
+    redirect: (file_redirect
+      destination: (extglob_pattern)))
+  (redirected_statement
+    body: (command
+      name: (command_name
+        (word)))
+    redirect: (file_redirect
+      descriptor: (file_descriptor)
+      destination: (extglob_pattern)))
+  (command
+    name: (command_name
+      (word))
+    redirect: (herestring_redirect
+      (extglob_pattern)))
+  (redirected_statement
+    body: (command
+      name: (command_name
+        (word)))
+    redirect: (file_redirect
+      destination: (extglob_pattern)))
+  (redirected_statement
+    body: (command
+      name: (command_name
+        (word)))
+    redirect: (file_redirect
+      destination: (process_substitution
+        (command
+          name: (command_name
+            (word)))))))

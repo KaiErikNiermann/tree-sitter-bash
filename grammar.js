@@ -721,7 +721,7 @@ module.exports = grammar({
       choice(
         seq(
           choice('<', '>', '>>', '&>', '&>>', '<&', '>&', '>|', '<>'),
-          field('destination', repeat1($._literal)),
+          field('destination', repeat1(choice($._literal, $._extglob_word))),
         ),
         seq(
           choice('<&-', '>&-'), // close file descriptor
@@ -735,7 +735,7 @@ module.exports = grammar({
       choice(
         seq(
           choice('<', '>', '>>', '&>', '&>>', '<&', '>&', '>|', '<>'),
-          field('destination', repeat1($._literal)),
+          field('destination', repeat1(choice($._literal, $._extglob_word))),
         ),
         seq(
           choice('<&-', '>&-'),
@@ -834,13 +834,13 @@ module.exports = grammar({
     herestring_redirect: $ => prec.left(seq(
       field('descriptor', optional($.file_descriptor)),
       '<<<',
-      $._literal,
+      choice($._literal, $._extglob_word),
     )),
 
     _numbered_herestring_redirect: $ => prec(-1, seq(
       field('descriptor', $.file_descriptor),
       '<<<',
-      $._literal,
+      choice($._literal, $._extglob_word),
     )),
 
     _redirect: $ => choice($.file_redirect, $.herestring_redirect),

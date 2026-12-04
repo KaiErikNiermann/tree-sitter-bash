@@ -3545,8 +3545,17 @@
                     "content": {
                       "type": "REPEAT1",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "_literal"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_literal"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_extglob_word"
+                          }
+                        ]
                       }
                     }
                   }
@@ -3658,8 +3667,17 @@
                     "content": {
                       "type": "REPEAT1",
                       "content": {
-                        "type": "SYMBOL",
-                        "name": "_literal"
+                        "type": "CHOICE",
+                        "members": [
+                          {
+                            "type": "SYMBOL",
+                            "name": "_literal"
+                          },
+                          {
+                            "type": "SYMBOL",
+                            "name": "_extglob_word"
+                          }
+                        ]
                       }
                     }
                   }
@@ -4173,8 +4191,17 @@
             "value": "<<<"
           },
           {
-            "type": "SYMBOL",
-            "name": "_literal"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_literal"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_extglob_word"
+              }
+            ]
           }
         ]
       }
@@ -4198,8 +4225,17 @@
             "value": "<<<"
           },
           {
-            "type": "SYMBOL",
-            "name": "_literal"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_literal"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_extglob_word"
+              }
+            ]
           }
         ]
       }
