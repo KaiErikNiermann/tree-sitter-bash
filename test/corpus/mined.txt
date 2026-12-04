@@ -2085,3 +2085,25 @@ cat 3<<<x 2>&1
     (file_redirect
       (file_descriptor)
       (number))))
+
+================================================================================
+Heredoc with an empty quoted delimiter ends at the first empty line
+================================================================================
+
+cat <<''
+Here is my heredoc
+
+# comment
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (comment))

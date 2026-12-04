@@ -186,11 +186,14 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word) {
     }
     array_push(unquoted_word, '\0');
 
-    if (quote && lexer->lookahead == quote) {
+    bool closed = quote && lexer->lookahead == quote;
+    if (closed) {
         advance(lexer);
     }
 
-    return !empty;
+    // cat <<'': a quoted delimiter may be empty, and the heredoc then ends at the first empty line
+    // (compix patch)
+    return !empty || closed;
 }
 
 static inline bool scan_bare_dollar(TSLexer *lexer) {
