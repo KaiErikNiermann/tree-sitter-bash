@@ -3254,7 +3254,7 @@
             },
             {
               "type": "PREC_LEFT",
-              "value": 1,
+              "value": 8,
               "content": {
                 "type": "SEQ",
                 "members": [
@@ -3759,7 +3759,7 @@
         },
         {
           "type": "PREC",
-          "value": 1,
+          "value": 8,
           "content": {
             "type": "SEQ",
             "members": [
@@ -4099,7 +4099,7 @@
         },
         {
           "type": "PREC_RIGHT",
-          "value": 11,
+          "value": 5,
           "content": {
             "type": "SEQ",
             "members": [

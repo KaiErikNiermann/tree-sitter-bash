@@ -59,13 +59,13 @@ Glob after = inside a larger [[ ]] test
   (test_command
     (binary_expression
       (binary_expression
-        (binary_expression
-          (simple_expansion
-            (variable_name))
-          (regex))
         (simple_expansion
-          (variable_name)))
-      (word)))
+          (variable_name))
+        (regex))
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (word))))
   (test_command
     (binary_expression
       (binary_expression
@@ -1500,3 +1500,49 @@ Regexes after =~ in [[ ]]
         (variable_name))
       (string
         (string_content)))))
+
+================================================================================
+Grouping of =, =~ and ! in tests
+================================================================================
+
+[[ $a =~ x || $b =~ y ]]
+[[ ! $t =~ re ]]
+[ ! "$q" = true ]
+[[ -z $a && $b = c* ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (word))
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (word))))
+  (test_command
+    (unary_expression
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (word))))
+  (test_command
+    (unary_expression
+      (binary_expression
+        (string
+          (simple_expansion
+            (variable_name)))
+        (word))))
+  (test_command
+    (binary_expression
+      (unary_expression
+        (test_operator)
+        (simple_expansion
+          (variable_name)))
+      (binary_expression
+        (simple_expansion
+          (variable_name))
+        (regex)))))

@@ -642,7 +642,9 @@ module.exports = grammar({
     binary_expression: $ => {
       const table = [
         [choice('+=', '-=', '*=', '/=', '%=', '**=', '<<=', '>>=', '&=', '^=', '|='), PREC.UPDATE],
-        [choice('=', '=~'), PREC.ASSIGN],
+        // = and =~ compare in a test, as == does, so && and || bind looser:
+        // [[ $a =~ x || $b =~ y ]] (compix patch; upstream had them at assignment precedence)
+        [choice('=', '=~'), PREC.EQUALITY],
         ['||', PREC.LOGICAL_OR],
         ['&&', PREC.LOGICAL_AND],
         ['|', PREC.BITWISE_OR],
@@ -669,7 +671,7 @@ module.exports = grammar({
         })),
         // = may take a glob (read as a regex token) anywhere in [[ ]], not only as
         // the whole test: [[ $a = lts* && -L $b ]] (compix patch).
-        prec(PREC.ASSIGN, seq(
+        prec(PREC.EQUALITY, seq(
           field('left', $._expression),
           field('operator', choice('=~', '=')),
           field('right', alias($._regex_no_space, $.regex)),
@@ -707,7 +709,9 @@ module.exports = grammar({
         field('operator', tokenLiterals(1, '-', '+', '~')),
         $._expression,
       )),
-      prec.right(PREC.UNARY, seq(
+      // [[ ! $t =~ re ]]: ! negates the whole comparison, and binds tighter only than && and ||
+      // (compix patch; upstream had it above the comparisons)
+      prec.right(PREC.BITWISE_OR, seq(
         field('operator', '!'),
         $._expression,
       )),

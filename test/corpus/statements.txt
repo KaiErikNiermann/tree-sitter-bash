@@ -1206,16 +1206,16 @@ Test commands with regexes
         (variable_name))
       (regex)))
   (test_command
-    (binary_expression
-      (unary_expression
+    (unary_expression
+      (binary_expression
         (string
           (expansion
             (subscript
               (variable_name)
-              (word)))))
-      (string
-        (simple_expansion
-          (variable_name)))))
+              (word))))
+        (string
+          (simple_expansion
+            (variable_name))))))
   (negated_command
     (test_command
       (binary_expression
