@@ -642,8 +642,8 @@ module.exports = grammar({
         ['|', PREC.BITWISE_OR],
         ['^', PREC.BITWISE_XOR],
         ['&', PREC.BITWISE_AND],
-        [choice('==', '!='), PREC.EQUALITY],
-        [choice('<', '>', '<=', '>='), PREC.COMPARE],
+        [choice('==', '!=', $._quoted_equality_operator), PREC.EQUALITY],
+        [choice('<', '>', '<=', '>=', $._quoted_compare_operator), PREC.COMPARE],
         [$.test_operator, PREC.TEST],
         [choice('<<', '>>'), PREC.SHIFT],
         [choice('+', '-'), PREC.ADD],
@@ -675,6 +675,14 @@ module.exports = grammar({
         )),
       );
     },
+
+    // [ "$a" "<" "$b" ], [ "$p" \!= 0 ]: test's operators quoted or escaped, as scripts write
+    // them so the shell does not read < > as redirections or ! as history. The blanks around
+    // them are part of the token, so a quoted = inside a pattern (*"="*) stays text (compix patch).
+    _quoted_equality_operator: _ => token(prec(1, seq(/[ \t]/, choice(
+      '"="', '"=="', '"!="', "'='", "'=='", "'!='", '\\!=', '\\='), /[ \t]/))),
+    _quoted_compare_operator: _ => token(prec(1, seq(/[ \t]/,
+      choice('"<"', '">"', "'<'", "'>'", '\\<', '\\>'), /[ \t]/))),
 
     ternary_expression: $ => prec.left(PREC.TERNARY, seq(
       field('condition', $._expression),

@@ -1201,3 +1201,46 @@ A lone -- right of = in test
       (string
         (simple_expansion
           (variable_name))))))
+
+================================================================================
+Quoted and escaped operators in test
+================================================================================
+
+[ "$p" \!= 0 ]
+[ "$a" "<" "$b" ]
+[ "$a" '>' "$b" ]
+[[ $w == *"="* ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (number)))
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (string
+        (simple_expansion
+          (variable_name)))))
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (string
+        (simple_expansion
+          (variable_name)))))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (extglob_pattern)
+      (string
+        (string_content))
+      (extglob_pattern))))
