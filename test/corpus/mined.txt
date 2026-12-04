@@ -2413,3 +2413,61 @@ a[$x $y]=1
         (simple_expansion
           (variable_name))))
     (number)))
+
+================================================================================
+A bracket glob in a word of a single-bracket test
+================================================================================
+
+[ -e "${EROOT}"/usr/lib/gtk-2.0/2.[^1]* ]
+[ -e /x/2.[^1]* ]
+[ -e a[b]c ]
+[ -f a[0-9] ]
+[ "$v" = 2.[^1]* ]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (unary_expression
+      (test_operator)
+      (concatenation
+        (string
+          (expansion
+            (variable_name)))
+        (word)
+        (word)
+        (word)
+        (word)
+        (word))))
+  (test_command
+    (unary_expression
+      (test_operator)
+      (concatenation
+        (word)
+        (word)
+        (word)
+        (word)
+        (word))))
+  (test_command
+    (unary_expression
+      (test_operator)
+      (concatenation
+        (word)
+        (word)
+        (word)
+        (word)
+        (word))))
+  (test_command
+    (unary_expression
+      (test_operator)
+      (concatenation
+        (word)
+        (word)
+        (word)
+        (word))))
+  (test_command
+    (binary_expression
+      (string
+        (simple_expansion
+          (variable_name)))
+      (regex))))

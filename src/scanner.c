@@ -40,6 +40,7 @@ enum TokenType {
     BACKTICK_CLOSE,
     BACKTICK_COMMENT,
     SUBSCRIPT_NAME,
+    TEST_CLOSE_MARKER,
     ERROR_RECOVERY,
 };
 
@@ -431,6 +432,27 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
             lexer->result_symbol = SUBSCRIPT_NAME;
             return lexer->lookahead == '[';
         }
+    }
+    // [ -e a[b]c ]: a ] with no blank before it, where the ] of a `[ ]` test could also end the
+    // test, is part of the word when a word character follows it, or a blank and then the closing
+    // ] ([ -f a[0-9] ]). [ -z "$x"] && y still ends the test there (compix patch)
+    if (valid_symbols[CONCAT] && valid_symbols[TEST_CLOSE_MARKER] && lexer->lookahead == ']' &&
+        !in_error_recovery(valid_symbols)) {
+        lexer->mark_end(lexer);
+        advance(lexer);
+        bool word_bracket = false;
+        if (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+            while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+                advance(lexer);
+            }
+            word_bracket = lexer->lookahead == ']';
+        } else {
+            word_bracket = !(lexer->eof(lexer) || iswspace(lexer->lookahead) || lexer->lookahead == ';' ||
+                             lexer->lookahead == '&' || lexer->lookahead == '|' || lexer->lookahead == ')' ||
+                             lexer->lookahead == '<' || lexer->lookahead == '>');
+        }
+        lexer->result_symbol = CONCAT;
+        return word_bracket;
     }
     if ((valid_symbols[CONCAT] || valid_symbols[EXPANSION_CONCAT]) && !in_error_recovery(valid_symbols)) {
         // Inside ${v:-pw ($x)} parentheses are plain text, so a part may be followed by one (compix patch).

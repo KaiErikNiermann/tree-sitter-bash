@@ -107,6 +107,7 @@ module.exports = grammar({
     // the scanner returns a comment itself inside backticks, where it ends at the closing backtick
     $.comment,
     $._subscript_name,
+    $._test_close_marker,
     $.__error_recovery,
   ],
 
@@ -507,7 +508,10 @@ module.exports = grammar({
 
     test_command: $ => seq(
       choice(
-        seq('[', optional(choice($._expression, $.redirected_statement)), ']'),
+        // [ -e a[b]c ]: the scanner reads an adjacent ] as part of the word where the ] of a `[ ]`
+        // test could close; _test_close_marker is never produced, it only tells the scanner it is in
+        // that state (compix patch)
+        seq('[', optional(choice($._expression, $.redirected_statement)), choice(']', $._test_close_marker)),
         seq(
           '[[',
           $._expression,

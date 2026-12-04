@@ -2341,8 +2341,17 @@
                   ]
                 },
                 {
-                  "type": "STRING",
-                  "value": "]"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "STRING",
+                      "value": "]"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_test_close_marker"
+                    }
+                  ]
                 }
               ]
             },
@@ -8227,6 +8236,10 @@
     {
       "type": "SYMBOL",
       "name": "_subscript_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_test_close_marker"
     },
     {
       "type": "SYMBOL",
