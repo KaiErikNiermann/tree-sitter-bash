@@ -3580,3 +3580,304 @@ if [ -z "$z" ]; then :; fi
     (command
       (command_name
         (word)))))
+
+================================================================================
+The time reserved word
+================================================================================
+
+time
+time ;
+time -p
+time x
+time -p x
+time -p -- x
+time -- x
+time -p -p x
+time x | y
+time x && y
+a && time b | c
+time { make; }
+time (cd x; make)
+time a=()
+time -p ((1))
+time -p (:)
+time case x in a) :;; esac
+time f() { :; }
+time >f x
+time -p x >f 2>&1
+! time x
+time ! x
+if time x; then :; fi
+a | time b
+echo time
+time=1
+echo $time
+"time" x
+x=1 time y
+time x=1 y
+for t in time; do :; done
+a | time b && c
+a |& time b; c
+time a | b && c
+x && time a | b
+! a | time b
+a | time b >f
+a | b | c && d
+
+--------------------------------------------------------------------------------
+
+(program
+  (timed_pipeline)
+  (timed_pipeline)
+  (timed_pipeline)
+  (timed_pipeline
+    (command
+      (command_name
+        (word))))
+  (timed_pipeline
+    (command
+      (command_name
+        (word))))
+  (timed_pipeline
+    (command
+      (command_name
+        (word))))
+  (timed_pipeline
+    (command
+      (command_name
+        (word))))
+  (timed_pipeline
+    (command
+      (command_name
+        (word))
+      (word)))
+  (timed_pipeline
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word)))))
+  (list
+    (timed_pipeline
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))))
+  (list
+    (command
+      (command_name
+        (word)))
+    (timed_pipeline
+      (pipeline
+        (command
+          (command_name
+            (word)))
+        (command
+          (command_name
+            (word))))))
+  (timed_pipeline
+    (compound_statement
+      (command
+        (command_name
+          (word)))))
+  (timed_pipeline
+    (subshell
+      (command
+        (command_name
+          (word))
+        (word))
+      (command
+        (command_name
+          (word)))))
+  (timed_pipeline
+    (variable_assignment
+      (variable_name)
+      (array)))
+  (timed_pipeline
+    (compound_statement
+      (number)))
+  (timed_pipeline
+    (subshell
+      (command
+        (command_name
+          (word)))))
+  (timed_pipeline
+    (case_statement
+      (word)
+      (case_item
+        (word)
+        (command
+          (command_name
+            (word))))))
+  (timed_pipeline
+    (function_definition
+      (word)
+      (compound_statement
+        (command
+          (command_name
+            (word))))))
+  (timed_pipeline
+    (command
+      (file_redirect
+        (word))
+      (command_name
+        (word))))
+  (timed_pipeline
+    (redirected_statement
+      (command
+        (command_name
+          (word)))
+      (file_redirect
+        (word))
+      (file_redirect
+        (file_descriptor)
+        (number))))
+  (negated_command
+    (timed_pipeline
+      (command
+        (command_name
+          (word)))))
+  (timed_pipeline
+    (negated_command
+      (command
+        (command_name
+          (word)))))
+  (if_statement
+    (timed_pipeline
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))))
+  (pipeline
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))
+      (word)))
+  (command
+    (command_name
+      (word))
+    (word))
+  (variable_assignment
+    (variable_name)
+    (number))
+  (command
+    (command_name
+      (word))
+    (simple_expansion
+      (variable_name)))
+  (command
+    (command_name
+      (string
+        (string_content)))
+    (word))
+  (command
+    (variable_assignment
+      (variable_name)
+      (number))
+    (command_name
+      (word))
+    (word))
+  (timed_pipeline
+    (command
+      (variable_assignment
+        (variable_name)
+        (number))
+      (command_name
+        (word))))
+  (for_statement
+    (variable_name)
+    (word)
+    (do_group
+      (command
+        (command_name
+          (word)))))
+  (list
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))
+        (word)))
+    (command
+      (command_name
+        (word))))
+  (pipeline
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))
+      (word)))
+  (command
+    (command_name
+      (word)))
+  (list
+    (timed_pipeline
+      (pipeline
+        (command
+          (command_name
+            (word)))
+        (command
+          (command_name
+            (word)))))
+    (command
+      (command_name
+        (word))))
+  (list
+    (command
+      (command_name
+        (word)))
+    (timed_pipeline
+      (pipeline
+        (command
+          (command_name
+            (word)))
+        (command
+          (command_name
+            (word))))))
+  (pipeline
+    (negated_command
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))
+      (word)))
+  (redirected_statement
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))
+        (word)))
+    (file_redirect
+      (word)))
+  (list
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word)))))

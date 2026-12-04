@@ -72,6 +72,10 @@ module.exports = grammar({
     [$.function_definition, $.command_name],
     // ! f() { :; }: the same word-then-( choice, after !
     [$._negated_function_definition, $.command_name],
+    // time x: the keyword, or the command named time after a pipe (compix patch)
+    [$.timed_pipeline, $.command_name],
+    // time x=1 <f: the body of a timed pipeline reads like a statement (compix patch)
+    [$.redirected_statement, $._timed_body, $.command],
     [$.pipeline],
     // for ... done 3<<<x reads as either redirected_statement form (compix patch)
     [$.herestring_redirect, $._numbered_herestring_redirect],
@@ -79,6 +83,7 @@ module.exports = grammar({
 
   inline: $ => [
     $._statement,
+    $._redirectable_statement,
     $._terminator,
     $._literal,
     $._terminated_statement,
@@ -129,6 +134,7 @@ module.exports = grammar({
     $._test_close_marker,
     $._dollar_paren_subshell,
     $._lone_operator,
+    $._time_option,
     $.__error_recovery,
   ],
 
@@ -209,6 +215,7 @@ module.exports = grammar({
       $.list,
       $.compound_statement,
       $.function_definition,
+      $.timed_pipeline,
     ),
 
     _statement_not_pipeline: $ => prec(1, choice(
@@ -238,7 +245,7 @@ module.exports = grammar({
         field('redirect', repeat1($.file_redirect)),
       )),
       seq(
-        field('body', $._statement),
+        field('body', $._redirectable_statement),
         field('redirect', seq(
           repeat1(choice(
             $.file_redirect,
@@ -270,6 +277,29 @@ module.exports = grammar({
       seq(field('redirect', repeat($._redirect)), field('redirect', $.heredoc_redirect)),
       $.herestring_redirect,
     ))),
+
+    // The body of a redirected statement is never a timed pipeline: in `time x >f` the redirection belongs
+    // to x, inside the timed pipeline, and after a pipe `time` is not a reserved word (compix patch)
+    _redirectable_statement: $ => choice(
+      $.redirected_statement,
+      $.variable_assignment,
+      $.variable_assignments,
+      $.command,
+      $.declaration_command,
+      $.unset_command,
+      $.test_command,
+      $.negated_command,
+      $.for_statement,
+      $.c_style_for_statement,
+      $.while_statement,
+      $.if_statement,
+      $.case_statement,
+      $.pipeline,
+      $.list,
+      $.compound_statement,
+      $.function_definition,
+      $.subshell,
+    ),
 
     for_statement: $ => seq(
       choice('for', 'select'),
@@ -541,7 +571,40 @@ module.exports = grammar({
         // ! for ((;;)) ...; ! f() { :; }: a function definition is a command to bash (compix patch)
         $.c_style_for_statement,
         alias($._negated_function_definition, $.function_definition),
+        // ! time x
+        $.timed_pipeline,
       ),
+    ),
+
+    // time [-p] [--] [pipeline]: `time` is a reserved word at the start of a pipeline, so what follows it is
+    // a whole pipeline, any compound command or definition included, and `time` alone times an empty
+    // command (parse.y: timespec, pipeline_command). Elsewhere `time` stays an ordinary word (compix patch)
+    timed_pipeline: $ => prec.dynamic(2, prec.right(seq(
+      'time',
+      optional(choice(alias($._time_option, '-p'), '-p')),
+      optional('--'),
+      optional($._timed_body),
+    ))),
+
+    _timed_body: $ => choice(
+      $.redirected_statement,
+      $.variable_assignment,
+      $.variable_assignments,
+      $.command,
+      $.declaration_command,
+      $.unset_command,
+      $.test_command,
+      $.negated_command,
+      $.for_statement,
+      $.c_style_for_statement,
+      $.while_statement,
+      $.if_statement,
+      $.case_statement,
+      $.pipeline,
+      $.compound_statement,
+      $.function_definition,
+      $.subshell,
+      $.timed_pipeline,
     ),
 
     test_command: $ => seq(
@@ -604,7 +667,9 @@ module.exports = grammar({
       ),
     )),
 
-    command_name: $ => $._literal,
+    // a | time b: after a pipe bash reads `time` as an ordinary command name (parse.y: it is not a reserved
+    // word there), but the grammar has the keyword valid at every statement start (compix patch)
+    command_name: $ => choice($._literal, alias('time', $.word)),
 
     variable_assignment: $ => seq(
       field('name', choice(

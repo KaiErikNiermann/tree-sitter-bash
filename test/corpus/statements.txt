@@ -1438,9 +1438,7 @@ time ( cd tests && sh run-tests.sh )
       (command_name
         (word))
       (word)))
-  (command
-    (command_name
-      (word))
+  (timed_pipeline
     (subshell
       (list
         (command

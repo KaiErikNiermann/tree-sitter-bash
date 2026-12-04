@@ -43,6 +43,7 @@ enum TokenType {
     TEST_CLOSE_MARKER,
     DOLLAR_PAREN_SUBSHELL,
     LONE_OPERATOR,
+    TIME_OPTION,
     ERROR_RECOVERY,
 };
 
@@ -812,8 +813,12 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
             advance(lexer);
 
             bool advanced_once = false;
+            // exactly `-p`: the option of `time`, which is not a test operator where `time` allows it (compix patch)
+            bool dash_p = lexer->lookahead == 'p';
+            uint32_t letters = 0;
             while (iswalpha(lexer->lookahead)) {
                 advanced_once = true;
+                letters++;
                 advance(lexer);
             }
 
@@ -828,7 +833,7 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
                     }
                     return false;
                 }
-                lexer->result_symbol = TEST_OPERATOR;
+                lexer->result_symbol = valid_symbols[TIME_OPTION] && dash_p && letters == 1 ? TIME_OPTION : TEST_OPERATOR;
                 return true;
             }
             if (iswspace(lexer->lookahead) && valid_symbols[EXTGLOB_PATTERN]) {
