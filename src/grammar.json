@@ -3732,6 +3732,57 @@
           }
         },
         {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "TOKEN",
+                  "content": {
+                    "type": "PREC",
+                    "value": 1,
+                    "content": {
+                      "type": "STRING",
+                      "value": "~"
+                    }
+                  }
+                }
+              ]
+            },
+            "named": true,
+            "value": "word"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "STRING",
+              "value": "!"
+            },
+            "named": true,
+            "value": "word"
+          }
+        },
+        {
+          "type": "PREC",
+          "value": -1,
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_lone_operator"
+            },
+            "named": true,
+            "value": "word"
+          }
+        },
+        {
           "type": "SYMBOL",
           "name": "unary_expression"
         },
@@ -8508,6 +8559,10 @@
     {
       "type": "SYMBOL",
       "name": "_dollar_paren_subshell"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lone_operator"
     },
     {
       "type": "SYMBOL",

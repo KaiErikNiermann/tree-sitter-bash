@@ -3090,3 +3090,109 @@ E
         (word))
       (heredoc_body)
       (heredoc_end))))
+
+================================================================================
+A lone operator character as a test operand
+================================================================================
+
+[ -d / ]
+[ ! -d ~ ]
+[ -n % ] && echo y
+[ -e * ]
+[ -n ^ ]
+[ -n ? ]
+[ -n = ]
+[ -n ! ]
+[ ~ = $x ]
+[[ $x == ~ ]]
+[[ ~ == $x ]]
+[[ -n % ]]
+[[ a || -n % ]]
+[[ -z = ]]
+[ -n = x ]
+[ -d ~/x -a -d /a ]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (unary_expression
+      (unary_expression
+        operator: (test_operator)
+        (word))))
+  (list
+    (test_command
+      (unary_expression
+        operator: (test_operator)
+        (word)))
+    (command
+      name: (command_name
+        (word))
+      argument: (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (binary_expression
+      left: (word)
+      right: (simple_expansion
+        (variable_name))))
+  (test_command
+    (binary_expression
+      left: (simple_expansion
+        (variable_name))
+      right: (word)))
+  (test_command
+    (binary_expression
+      left: (word)
+      right: (simple_expansion
+        (variable_name))))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (binary_expression
+      left: (word)
+      right: (unary_expression
+        operator: (test_operator)
+        (word))))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word)))
+  (test_command
+    (binary_expression
+      left: (word)
+      right: (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (binary_expression
+        left: (unary_expression
+          (word))
+        operator: (test_operator)
+        right: (unary_expression
+          operator: (test_operator)
+          (word))))))

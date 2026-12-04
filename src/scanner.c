@@ -42,6 +42,7 @@ enum TokenType {
     SUBSCRIPT_NAME,
     TEST_CLOSE_MARKER,
     DOLLAR_PAREN_SUBSHELL,
+    LONE_OPERATOR,
     ERROR_RECOVERY,
 };
 
@@ -534,6 +535,39 @@ static enum DollarParenScan scan_dollar_paren_subshell(TSLexer *lexer, const boo
     return DOLLAR_PAREN_FALSE;
 }
 
+// After the first character of a possible lone operand: true when a blank or the end follows, and
+// then the end of the test or command, or a binary operator.
+static bool scan_lone_operator_end(TSLexer *lexer) {
+    if (lexer->eof(lexer)) {
+        return true;
+    }
+    if (lexer->lookahead != ' ' && lexer->lookahead != '\t') {
+        return false;
+    }
+    while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+        advance(lexer);
+    }
+    switch (lexer->lookahead) {
+        case 0:
+        case '\n':
+        case ']':
+        case '&':
+        case '|':
+        case ')':
+        case ';':
+        case '=':
+        case '!':
+        case '<':
+        case '>':
+            return true;
+        case '-':
+            advance(lexer);
+            return iswalpha(lexer->lookahead);
+        default:
+            return false;
+    }
+}
+
 static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     // set when the test-operator code has already consumed the first character of a glob (compix patch)
     bool glob_first_consumed = false;
@@ -757,6 +791,21 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
             while (iswspace(lexer->lookahead)) {
                 skip(lexer);
             }
+        }
+
+        // [ -d / ]: one of / * % ^ ? = that is the whole word, an operand and not an operator. It is one
+        // where a blank follows and then the end of the test or of the command, or a binary operator
+        // ([ -n % ], [ * = x ]); [ -n = x ] still compares (compix patch).
+        if (valid_symbols[LONE_OPERATOR] && !valid_symbols[REGEX_NO_SPACE] && !valid_symbols[EXTGLOB_PATTERN] &&
+            !in_error_recovery(valid_symbols) && lexer->lookahead != 0 &&
+            strchr("/*%^?=", lexer->lookahead) != NULL) {
+            advance(lexer);
+            lexer->mark_end(lexer);
+            if (scan_lone_operator_end(lexer)) {
+                lexer->result_symbol = LONE_OPERATOR;
+                return true;
+            }
+            return false;
         }
 
         if (lexer->lookahead == '-') {

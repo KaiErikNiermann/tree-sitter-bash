@@ -109,6 +109,7 @@ module.exports = grammar({
     $._subscript_name,
     $._test_close_marker,
     $._dollar_paren_subshell,
+    $._lone_operator,
     $.__error_recovery,
   ],
 
@@ -725,6 +726,14 @@ module.exports = grammar({
       // -- and ++, as in [ "$1" = -- ] (compix patch; upstream only reads them as operators here).
       prec(-1, alias(tokenLiterals(1, '-', '+'), $.word)),
       prec(-1, alias(tokenLiterals(1, '--', '++'), $.word)),
+      // The other operator characters are plain operands too, as in [ -d / ], [ -n % ] and
+      // [[ $x == ~ ]] (compix patch). ~ and ! reuse the unary operator's token, so a longer word
+      // (~/a) and a negation (! x) are lexed as before and the parser decides by what follows;
+      // the others come from the scanner, which reads one only where a lone character is the whole word and
+      // an operand ends there ([ -d / ]), so / in $(( a / b )) and a longer word (/a) are untouched.
+      prec(-1, alias(tokenLiterals(1, '~'), $.word)),
+      prec(-1, alias('!', $.word)),
+      prec(-1, alias($._lone_operator, $.word)),
       $.unary_expression,
       $.ternary_expression,
       $.binary_expression,
