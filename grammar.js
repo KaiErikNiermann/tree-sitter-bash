@@ -1209,6 +1209,12 @@ module.exports = grammar({
       seq('$(', field('redirect', $.file_redirect), ')'),
       prec(1, seq('`', $._statements, '`')),
       seq('$`', $._statements, '`'),
+      // bash 5.3: ${ cmd; } and ${| cmd; }, `${` then a blank, newline or | (compix patch)
+      seq(
+        alias(token(seq('${', /[ \t\n|]/)), '${'),
+        optional($._terminated_statement),
+        token(prec(-1, '}')),
+      ),
     ),
 
     process_substitution: $ => seq(
