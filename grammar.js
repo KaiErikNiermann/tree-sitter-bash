@@ -708,9 +708,9 @@ module.exports = grammar({
     // [ "$a" "<" "$b" ], [ "$p" \!= 0 ]: test's operators quoted or escaped, as scripts write
     // them so the shell does not read < > as redirections or ! as history. The blanks around
     // them are part of the token, so a quoted = inside a pattern (*"="*) stays text (compix patch).
-    _quoted_equality_operator: _ => token(prec(1, seq(/[ \t]/, choice(
+    _quoted_equality_operator: _ => token(prec(1, seq(choice(
       '"="', '"=="', '"!="', "'='", "'=='", "'!='", '\\!=', '\\='), /[ \t]/))),
-    _quoted_compare_operator: _ => token(prec(1, seq(/[ \t]/,
+    _quoted_compare_operator: _ => token(prec(1, seq(
       choice('"<"', '">"', "'<'", "'>'", '\\<', '\\>'), /[ \t]/))),
 
     ternary_expression: $ => prec.left(PREC.TERNARY, seq(

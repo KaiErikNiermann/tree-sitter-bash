@@ -3989,10 +3989,6 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "PATTERN",
-              "value": "[ \\t]"
-            },
-            {
               "type": "CHOICE",
               "members": [
                 {
@@ -4045,10 +4041,6 @@
         "content": {
           "type": "SEQ",
           "members": [
-            {
-              "type": "PATTERN",
-              "value": "[ \\t]"
-            },
             {
               "type": "CHOICE",
               "members": [
