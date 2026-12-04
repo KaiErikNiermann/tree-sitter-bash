@@ -1244,3 +1244,36 @@ Quoted and escaped operators in test
       (string
         (string_content))
       (extglob_pattern))))
+
+================================================================================
+Functions named like declaration builtins
+================================================================================
+
+unset() { :; }
+export()
+{
+  :
+}
+unsetenv() { :; }
+
+--------------------------------------------------------------------------------
+
+(program
+  (function_definition
+    (word)
+    (compound_statement
+      (command
+        (command_name
+          (word)))))
+  (function_definition
+    (word)
+    (compound_statement
+      (command
+        (command_name
+          (word)))))
+  (function_definition
+    (word)
+    (compound_statement
+      (command
+        (command_name
+          (word))))))

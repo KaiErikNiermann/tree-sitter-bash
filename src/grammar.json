@@ -1897,8 +1897,51 @@
                     "type": "FIELD",
                     "name": "name",
                     "content": {
-                      "type": "SYMBOL",
-                      "name": "word"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "word"
+                        },
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "STRING",
+                                "value": "declare"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "typeset"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "export"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "readonly"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "local"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "unset"
+                              },
+                              {
+                                "type": "STRING",
+                                "value": "unsetenv"
+                              }
+                            ]
+                          },
+                          "named": true,
+                          "value": "word"
+                        }
+                      ]
                     }
                   },
                   {

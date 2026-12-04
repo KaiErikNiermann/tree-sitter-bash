@@ -395,7 +395,12 @@ module.exports = grammar({
           optional(seq('(', ')')),
         ),
         seq(
-          field('name', $.word),
+          // unset() { ...; }, export() { ...; }: a function may take the name of a
+          // declaration builtin, which the grammar has as keywords (compix patch).
+          field('name', choice($.word, alias(
+            choice('declare', 'typeset', 'export', 'readonly', 'local', 'unset', 'unsetenv'),
+            $.word,
+          ))),
           '(', ')',
         ),
       ),
