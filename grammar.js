@@ -53,6 +53,11 @@ function functionTail($) {
         $.subshell,
         $.test_command,
         $.if_statement,
+        // any compound command is a function body (POSIX XCU 2.9.5, bash parse.y function_body)
+        $.while_statement,
+        $.for_statement,
+        $.c_style_for_statement,
+        $.case_statement,
       ),
     ),
     field('redirect', optional($._redirect)),

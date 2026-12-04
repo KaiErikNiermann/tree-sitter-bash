@@ -1408,7 +1408,19 @@
         "required": true,
         "types": [
           {
+            "type": "c_style_for_statement",
+            "named": true
+          },
+          {
+            "type": "case_statement",
+            "named": true
+          },
+          {
             "type": "compound_statement",
+            "named": true
+          },
+          {
+            "type": "for_statement",
             "named": true
           },
           {
@@ -1421,6 +1433,10 @@
           },
           {
             "type": "test_command",
+            "named": true
+          },
+          {
+            "type": "while_statement",
             "named": true
           }
         ]

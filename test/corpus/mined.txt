@@ -4022,3 +4022,96 @@ cmd > >(x)
         (command
           name: (command_name
             (word)))))))
+
+================================================================================
+A function body may be any compound command (1)
+================================================================================
+
+f() while a; do b; done > out
+--------------------------------------------------------------------------------
+
+(program
+  (function_definition
+    name: (word)
+    body: (while_statement
+      condition: (command
+        name: (command_name
+          (word)))
+      body: (do_group
+        (command
+          name: (command_name
+            (word)))))
+    redirect: (file_redirect
+      destination: (word))))
+
+================================================================================
+A function body may be any compound command (2)
+================================================================================
+
+f() case $1 in a) b;; esac
+--------------------------------------------------------------------------------
+
+(program
+  (function_definition
+    name: (word)
+    body: (case_statement
+      value: (simple_expansion
+        (variable_name))
+      (case_item
+        value: (word)
+        (command
+          name: (command_name
+            (word)))))))
+
+================================================================================
+A function body may be any compound command (3)
+================================================================================
+
+function f for ((;;)) do c; done
+--------------------------------------------------------------------------------
+
+(program
+  (function_definition
+    name: (word)
+    body: (c_style_for_statement
+      body: (do_group
+        (command
+          name: (command_name
+            (word)))))))
+
+================================================================================
+A function body may be any compound command (4)
+================================================================================
+
+f() for x in a; do b; done
+--------------------------------------------------------------------------------
+
+(program
+  (function_definition
+    name: (word)
+    body: (for_statement
+      variable: (variable_name)
+      value: (word)
+      body: (do_group
+        (command
+          name: (command_name
+            (word)))))))
+
+================================================================================
+A function body may be any compound command (5)
+================================================================================
+
+f() until a; do b; done
+--------------------------------------------------------------------------------
+
+(program
+  (function_definition
+    name: (word)
+    body: (while_statement
+      condition: (command
+        name: (command_name
+          (word)))
+      body: (do_group
+        (command
+          name: (command_name
+            (word)))))))
