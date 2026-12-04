@@ -2471,3 +2471,60 @@ A bracket glob in a word of a single-bracket test
         (simple_expansion
           (variable_name)))
       (regex))))
+
+================================================================================
+A ternary in a substring offset or length
+================================================================================
+
+echo ${FOO: 0 : 1 ? 2 : 3}
+echo ${FOO: 1 ? 2 : 3 : 4}
+address=${address: ${#address} < 8 ? 0 : -8}
+echo ${x:-word} ${x: -1} ${x:1:2}
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (expansion
+      (variable_name)
+      (number)
+      (ternary_expression
+        (number)
+        (number)
+        (number))))
+  (command
+    (command_name
+      (word))
+    (expansion
+      (variable_name)
+      (ternary_expression
+        (number)
+        (number)
+        (number))
+      (number)))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (variable_name)
+      (ternary_expression
+        (binary_expression
+          (expansion
+            (variable_name))
+          (number))
+        (number)
+        (number))))
+  (command
+    (command_name
+      (word))
+    (expansion
+      (variable_name)
+      (word))
+    (expansion
+      (variable_name)
+      (number))
+    (expansion
+      (variable_name)
+      (number)
+      (number))))

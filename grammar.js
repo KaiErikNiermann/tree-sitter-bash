@@ -1149,6 +1149,8 @@ module.exports = grammar({
         $.parenthesized_expression,
         $.command_substitution,
         alias($._expansion_max_length_binary_expression, $.binary_expression),
+        // ${x: 1 ? 2 : 3}: the offset and the length are arithmetic expressions (compix patch)
+        alias($._expansion_max_length_ternary_expression, $.ternary_expression),
         /\n/,
       )),
       optional(seq(
@@ -1162,6 +1164,7 @@ module.exports = grammar({
           $.parenthesized_expression,
           $.command_substitution,
           alias($._expansion_max_length_binary_expression, $.binary_expression),
+          alias($._expansion_max_length_ternary_expression, $.ternary_expression),
           /\n/,
         )),
       )),
@@ -1173,9 +1176,19 @@ module.exports = grammar({
       $.number,
       $.expansion,
       alias($._expansion_max_length_binary_expression, $.binary_expression),
+      alias($._expansion_max_length_ternary_expression, $.ternary_expression),
     ),
+    // ?: groups to the right, as in bash: 1 ? 0 : 1 ? 2 : 3 is 0 (compix patch)
+    _expansion_max_length_ternary_expression: $ => prec.right(PREC.TERNARY, seq(
+      field('condition', $._expansion_max_length_expression),
+      '?',
+      field('consequence', $._expansion_max_length_expression),
+      ':',
+      field('alternative', $._expansion_max_length_expression),
+    )),
     _expansion_max_length_binary_expression: $ => {
       const table = [
+        [choice('<', '>', '<=', '>='), PREC.COMPARE],
         [choice('+', '-'), PREC.ADD],
         [choice('*', '/', '%'), PREC.MULTIPLY],
       ];
