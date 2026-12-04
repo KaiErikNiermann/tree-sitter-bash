@@ -1804,3 +1804,38 @@ if ! A=1 B=2; then :; fi
     (command
       (command_name
         (word)))))
+
+================================================================================
+Heredoc delimiter must be the whole line
+================================================================================
+
+cat <<'MODE'
+MODE=safe
+MODE
+cat <<EOF
+EOFX; rm -rf /x
+EOF
+ls
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (command
+    (command_name
+      (word))))

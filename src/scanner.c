@@ -246,6 +246,12 @@ static bool scan_heredoc_end_identifier(Heredoc *heredoc, TSLexer *lexer) {
         }
     }
     array_push(&heredoc->current_leading_word, '\0');
+    // The delimiter must be the whole line: `MODE=safe` does not end a <<MODE heredoc, nor does
+    // `EOFX` end <<EOF (compix patch; upstream matched a prefix). A `)` may follow it: bash ends a
+    // heredoc inside $( ) at `EOF)`, with a warning.
+    if (!lexer->eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r' && lexer->lookahead != ')') {
+        return false;
+    }
     return heredoc->delimiter.size == 0
                ? false
                : strcmp(heredoc->current_leading_word.contents, heredoc->delimiter.contents) == 0;
