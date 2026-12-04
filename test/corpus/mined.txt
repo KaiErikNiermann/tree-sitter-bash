@@ -2834,3 +2834,94 @@ case x in *) ;;&esac
     (word)
     (case_item
       (extglob_pattern))))
+
+================================================================================
+A case pattern ended by `)` with the command right after it
+================================================================================
+
+case x in *)echo hi;; esac
+case x in ?)echo;; esac
+case x in a|*)echo;; esac
+case x in (*)echo;; esac
+case x in @)for((;;))do :; done
+esac
+case x in *)exit 1;;
+esac
+case x in *)esac #c
+case x in *(a))echo;; esac
+case x in +([0-9]))echo;; esac
+case x in *);; esac
+
+--------------------------------------------------------------------------------
+
+(program
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word))
+        (word))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (c_style_for_statement
+        (do_group
+          (command
+            (command_name
+              (word)))))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word))
+        (number))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)))
+  (comment)
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern)
+      (command
+        (command_name
+          (word)))))
+  (case_statement
+    (word)
+    (case_item
+      (extglob_pattern))))

@@ -1289,10 +1289,9 @@ extglob_pattern:
             if (lexer->lookahead == ')' && scanner->last_glob_paren_depth == 0) {
                 lexer->mark_end(lexer);
                 advance(lexer);
-                if (iswspace(lexer->lookahead)) {
-                    lexer->result_symbol = EXTGLOB_PATTERN;
-                    return was_non_alpha;
-                }
+                // the `)` ends the pattern whatever follows it, `*)echo` too (compix patch)
+                lexer->result_symbol = EXTGLOB_PATTERN;
+                return was_non_alpha;
             }
 
             if (iswspace(lexer->lookahead)) {
