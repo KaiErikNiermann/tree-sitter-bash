@@ -2643,3 +2643,75 @@ echo $((1 + (2))) $(( (1) + 2 ))
         (parenthesized_expression
           (number))
         (number)))))
+
+================================================================================
+A heredoc before the command name
+================================================================================
+
+<<-EOF echo "Hello
+  World"
+EOF
+<< 'EOF' > scratch.ts
+hello
+EOF
+<<\DOC
+a block comment
+DOC
+cat <<EOF x | wc -l
+x
+EOF
+cat <<EOF x && echo y
+x
+EOF
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (string
+        (string_content)
+        (string_content))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (heredoc_redirect
+      (heredoc_start)
+      (file_redirect
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (pipeline
+        (command
+          (command_name
+            (word))
+          (word)))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (word)
+      (command
+        (command_name
+          (word))
+        (word))
+      (heredoc_body)
+      (heredoc_end))))

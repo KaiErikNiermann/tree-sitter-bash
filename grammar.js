@@ -245,6 +245,9 @@ module.exports = grammar({
         $.herestring_redirect,
       ),
       field('redirect', repeat1($._redirect)),
+      // <<EOF cat, <<-EOF echo "x": a heredoc before the command name holds the rest of its line, as
+      // after a command (compix patch)
+      seq(field('redirect', repeat($._redirect)), field('redirect', $.heredoc_redirect)),
       $.herestring_redirect,
     ))),
 
@@ -626,7 +629,12 @@ module.exports = grammar({
           )),
         ),
         $._heredoc_expression,
-        seq($._heredoc_command, optional($._heredoc_list)),
+        // cat <<EOF x | wc, cat <<EOF x && y: a pipeline or && || after the arguments too (compix patch)
+        seq($._heredoc_command, optional(choice(
+          $._heredoc_list,
+          alias($._heredoc_pipeline, $.pipeline),
+          $._heredoc_expression,
+        ))),
         $._heredoc_list,
       )),
       /\n/,
