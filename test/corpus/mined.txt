@@ -1404,3 +1404,57 @@ esac
         (word)))
     (case_item
       (extglob_pattern))))
+
+================================================================================
+Extended globs in arguments, arrays and for lists
+================================================================================
+
+rm modules.!(*.bin|x)
+ls a.so.+([0-9.]).a
+for f in "$F".@(fnt|psf?(u))?(.gz|.zst); do :; done
+for f in "$F"?('.gz'|'.bz2'); do :; done
+a=(/x/!(*.conf))
+!(true)
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (extglob_pattern))
+  (command
+    (command_name
+      (word))
+    (extglob_pattern))
+  (for_statement
+    (variable_name)
+    (concatenation
+      (string
+        (simple_expansion
+          (variable_name)))
+      (extglob_pattern))
+    (do_group
+      (command
+        (command_name
+          (word)))))
+  (for_statement
+    (variable_name)
+    (concatenation
+      (string
+        (simple_expansion
+          (variable_name)))
+      (extglob_pattern))
+    (do_group
+      (command
+        (command_name
+          (word)))))
+  (variable_assignment
+    (variable_name)
+    (array
+      (extglob_pattern)))
+  (negated_command
+    (subshell
+      (command
+        (command_name
+          (word))))))

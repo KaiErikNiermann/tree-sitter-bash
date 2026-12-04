@@ -223,7 +223,7 @@ module.exports = grammar({
         seq(
           optional(seq(
             'in',
-            field('value', repeat1($._literal)),
+            field('value', repeat1(choice($._literal, $._extglob_word))),
           )),
           $._terminator,
         ),
@@ -510,6 +510,7 @@ module.exports = grammar({
       choice(
         repeat(choice(
           field('argument', $._literal),
+          field('argument', $._extglob_word),
           field('argument', alias($._bare_dollar, '$')),
           field('argument', seq(
             choice('=~', '=='),
@@ -759,6 +760,25 @@ module.exports = grammar({
       $.brace_expression,
     ),
 
+    // ls *.@(a|b), rm m.!(*.bin|x), "$f"?('.gz'|'.bz2'): an extended glob group in a word
+    // (bash with extglob), with one level of groups nested in it. The token takes the plain
+    // text around the groups, so it is longer than the word that would stop at the paren.
+    // It is an argument, an array element, a for value or a later part of a concatenation,
+    // never a command name: at the start of a statement !(cmd) is a negated subshell, as bash
+    // reads it without extglob (compix patch).
+    _extglob_word: $ => alias($._extglob_group, $.extglob_pattern),
+
+    _extglob_group: _ => {
+      const text = /[^\s'"<>{}\[\]()`$|&;\\]/;
+      const group = seq(
+        /[@!+*?]/,
+        '(',
+        repeat(choice(/[^()\s]/, seq('(', /[^()\s]*/, ')'))),
+        ')',
+      );
+      return token(seq(repeat(text), group, repeat(choice(text, group))));
+    },
+
     arithmetic_expansion: $ => choice(
       seq('$((', commaSep1($._arithmetic_expression), '))'),
       seq('$[', $._arithmetic_expression, ']'),
@@ -874,6 +894,7 @@ module.exports = grammar({
           alias($._special_character, $.word),
           alias($._comment_word, $.word),
           alias($._bare_dollar, '$'),
+          $._extglob_word,
         ),
       )),
       optional(seq($._concat, '$')),
@@ -903,7 +924,7 @@ module.exports = grammar({
 
     array: $ => seq(
       '(',
-      repeat($._literal),
+      repeat(choice($._literal, $._extglob_word)),
       ')',
     ),
 

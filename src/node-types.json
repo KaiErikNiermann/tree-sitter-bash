@@ -251,6 +251,10 @@
         {
           "type": "concatenation",
           "named": true
+        },
+        {
+          "type": "extglob_pattern",
+          "named": true
         }
       ]
     }
@@ -851,6 +855,10 @@
             "named": true
           },
           {
+            "type": "extglob_pattern",
+            "named": true
+          },
+          {
             "type": "regex",
             "named": true
           }
@@ -1026,6 +1034,10 @@
         },
         {
           "type": "array",
+          "named": true
+        },
+        {
+          "type": "extglob_pattern",
           "named": true
         },
         {
@@ -1351,6 +1363,10 @@
           },
           {
             "type": "concatenation",
+            "named": true
+          },
+          {
+            "type": "extglob_pattern",
             "named": true
           }
         ]
