@@ -2558,6 +2558,28 @@
                     },
                     {
                       "type": "FIELD",
+                      "name": "argument",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "STRING",
+                              "value": "=~"
+                            },
+                            {
+                              "type": "STRING",
+                              "value": "=="
+                            }
+                          ]
+                        },
+                        "named": true,
+                        "value": "word"
+                      }
+                    },
+                    {
+                      "type": "FIELD",
                       "name": "redirect",
                       "content": {
                         "type": "SYMBOL",

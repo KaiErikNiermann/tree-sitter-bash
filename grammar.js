@@ -538,6 +538,8 @@ module.exports = grammar({
             choice('=~', '=='),
             choice($._literal, $.regex),
           )),
+          // == or =~ with nothing after it is a plain word: echo ==; ls (compix patch)
+          field('argument', alias(choice('=~', '=='), $.word)),
           field('redirect', $.herestring_redirect),
         )),
         $.subshell,

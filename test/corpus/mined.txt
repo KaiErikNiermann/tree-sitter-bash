@@ -2038,3 +2038,20 @@ echo "[$z]"
       (simple_expansion
         (variable_name))
       (string_content))))
+
+================================================================================
+Double equals alone is an argument word
+================================================================================
+
+echo ==; ls
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (word))
+  (command
+    (command_name
+      (word))))
