@@ -2371,3 +2371,45 @@ echo ${a[RANDOM%3]}
       (subscript
         (variable_name)
         (word)))))
+
+================================================================================
+A subscript key with a blank between its words
+================================================================================
+
+echo "${things[$foo $bar]}"
+x=${a[k1 $y]}
+a[$x $y]=1
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (string
+      (expansion
+        (subscript
+          (variable_name)
+          (concatenation
+            (simple_expansion
+              (variable_name))
+            (simple_expansion
+              (variable_name)))))))
+  (variable_assignment
+    (variable_name)
+    (expansion
+      (subscript
+        (variable_name)
+        (concatenation
+          (word)
+          (simple_expansion
+            (variable_name))))))
+  (variable_assignment
+    (subscript
+      (variable_name)
+      (concatenation
+        (simple_expansion
+          (variable_name))
+        (simple_expansion
+          (variable_name))))
+    (number)))

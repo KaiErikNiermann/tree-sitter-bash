@@ -582,6 +582,9 @@ module.exports = grammar({
 
     subscript: $ => subscriptRule($, $.variable_name, alias($._nested_subscript, $.subscript)),
 
+    // ${things[$foo $bar]}: an associative-array key with blanks between its words (compix patch)
+    _subscript_key: $ => seq(subscriptKeyPart($), repeat1(subscriptKeyPart($))),
+
     // a[b[i]]: a subscript inside a subscript; the inner name is an external token that is only
     // read when a `[` follows it, so that a plain word in an index still lexes as a word (compix patch)
     _nested_subscript: $ => subscriptRule(
@@ -1296,12 +1299,19 @@ module.exports = grammar({
   },
 });
 
+// One word of a blank-separated subscript key (compix patch)
+function subscriptKeyPart($) {
+  return choice($.simple_expansion, $.expansion, $.string, $.raw_string, $.command_substitution, $.word);
+}
+
 // The subscript `name[index]`, shared by the outer and the nested form (compix patch)
 function subscriptRule($, name, nested) {
   return prec.right(seq(
     field('name', name),
     '[',
-    field('index', choice($._literal, $.binary_expression, $.unary_expression, $.compound_statement, $.subshell, nested)),
+    field('index', choice($._literal, $.binary_expression, $.unary_expression, $.compound_statement, $.subshell, nested,
+      // ${things[$foo $bar]}: an associative-array key with a blank between its words (compix patch)
+      alias($._subscript_key, $.concatenation))),
     optional($._concat),
     ']',
     optional($._concat),
