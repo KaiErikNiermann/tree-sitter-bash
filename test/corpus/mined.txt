@@ -3196,3 +3196,69 @@ A lone operator character as a test operand
         right: (unary_expression
           operator: (test_operator)
           (word))))))
+
+================================================================================
+A numbered redirection after the operands of a test
+================================================================================
+
+[ -n x 2>/dev/null ]
+[ -n x 2>&1 ]
+[ "$a" -eq 1 2>/dev/null ] && echo y
+[ x = y 1>f ]
+[ -n x 2>&- ]
+[ a -gt 2 ] 2>f
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word))
+    redirect: (file_redirect
+      descriptor: (file_descriptor)
+      destination: (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word))
+    redirect: (file_redirect
+      descriptor: (file_descriptor)
+      destination: (number)))
+  (list
+    (test_command
+      (binary_expression
+        left: (string
+          (simple_expansion
+            (variable_name)))
+        operator: (test_operator)
+        right: (number))
+      redirect: (file_redirect
+        descriptor: (file_descriptor)
+        destination: (word)))
+    (command
+      name: (command_name
+        (word))
+      argument: (word)))
+  (test_command
+    (binary_expression
+      left: (word)
+      right: (word))
+    redirect: (file_redirect
+      descriptor: (file_descriptor)
+      destination: (word)))
+  (test_command
+    (unary_expression
+      operator: (test_operator)
+      (word))
+    redirect: (file_redirect
+      descriptor: (file_descriptor)))
+  (redirected_statement
+    body: (test_command
+      (binary_expression
+        left: (word)
+        operator: (test_operator)
+        right: (number)))
+    redirect: (file_redirect
+      descriptor: (file_descriptor)
+      destination: (word))))

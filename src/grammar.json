@@ -2376,8 +2376,29 @@
                       "type": "CHOICE",
                       "members": [
                         {
-                          "type": "SYMBOL",
-                          "name": "_expression"
+                          "type": "SEQ",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "_expression"
+                            },
+                            {
+                              "type": "REPEAT",
+                              "content": {
+                                "type": "FIELD",
+                                "name": "redirect",
+                                "content": {
+                                  "type": "ALIAS",
+                                  "content": {
+                                    "type": "SYMBOL",
+                                    "name": "_numbered_file_redirect"
+                                  },
+                                  "named": true,
+                                  "value": "file_redirect"
+                                }
+                              }
+                            }
+                          ]
                         },
                         {
                           "type": "SYMBOL",
@@ -3038,6 +3059,119 @@
                   "type": "BLANK"
                 }
               ]
+            }
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "<"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ">"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ">>"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "&>"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "&>>"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "<&"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ">&"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ">|"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": "<>"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "FIELD",
+                    "name": "destination",
+                    "content": {
+                      "type": "REPEAT1",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_literal"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "<&-"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ">&-"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "FIELD",
+                        "name": "destination",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_literal"
+                        }
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_numbered_file_redirect": {
+      "type": "PREC_LEFT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "FIELD",
+            "name": "descriptor",
+            "content": {
+              "type": "SYMBOL",
+              "name": "file_descriptor"
             }
           },
           {

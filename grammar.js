@@ -519,7 +519,13 @@ module.exports = grammar({
         // [ -e a[b]c ]: the scanner reads an adjacent ] as part of the word where the ] of a `[ ]`
         // test could close; _test_close_marker is never produced, it only tells the scanner it is in
         // that state (compix patch)
-        seq('[', optional(choice($._expression, $.redirected_statement)), choice(']', $._test_close_marker)),
+        seq('[', optional(choice(
+          // [ "$a" -eq 1 2>/dev/null ]: redirections are words of the `[` command, so they may
+          // follow the operands; only numbered ones, since a bare < or > is the comparison
+          // operator there (compix patch)
+          seq($._expression, repeat(field('redirect', alias($._numbered_file_redirect, $.file_redirect)))),
+          $.redirected_statement,
+        )), choice(']', $._test_close_marker)),
         seq(
           '[[',
           $._expression,
@@ -612,6 +618,20 @@ module.exports = grammar({
         ),
         seq(
           choice('<&-', '>&-'), // close file descriptor
+          optional(field('destination', $._literal)),
+        ),
+      ),
+    )),
+
+    _numbered_file_redirect: $ => prec.left(seq(
+      field('descriptor', $.file_descriptor),
+      choice(
+        seq(
+          choice('<', '>', '>>', '&>', '&>>', '<&', '>&', '>|', '<>'),
+          field('destination', repeat1($._literal)),
+        ),
+        seq(
+          choice('<&-', '>&-'),
           optional(field('destination', $._literal)),
         ),
       ),
