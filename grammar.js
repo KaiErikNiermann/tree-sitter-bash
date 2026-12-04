@@ -322,11 +322,19 @@ module.exports = grammar({
             field('value', repeat1(choice($._literal, $._extglob_word))),
           )),
           $._terminator,
+          // for n in a; { :; }: a { } body after the terminator is a bash extension (compix patch)
+          field('body', choice($.do_group, alias($._brace_group, $.compound_statement))),
         ),
         // for i do ...: the list defaults to "$@", and `do` may follow at once (compix patch)
-        seq(),
+        field('body', $.do_group),
       ),
-      field('body', $.do_group),
+    ),
+
+    // The { } form of compound_statement, alone: for and select take no (( )) body (compix patch)
+    _brace_group: $ => seq(
+      '{',
+      optional($._terminated_statement),
+      token(prec(-1, '}')),
     ),
 
     c_style_for_statement: $ => seq(
@@ -521,11 +529,7 @@ module.exports = grammar({
     )),
 
     compound_statement: $ => choice(
-      seq(
-        '{',
-        optional($._terminated_statement),
-        token(prec(-1, '}')),
-      ),
+      $._brace_group,
       seq(
         '((',
         // (( )) and (()): bash takes the raw text of the command, which may be empty (compix patch)

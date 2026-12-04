@@ -4115,3 +4115,97 @@ f() until a; do b; done
         (command
           name: (command_name
             (word)))))))
+
+================================================================================
+A for or select body may be a brace group (1)
+================================================================================
+
+for n in a b; { echo $n; }
+--------------------------------------------------------------------------------
+
+(program
+  (for_statement
+    variable: (variable_name)
+    value: (word)
+    value: (word)
+    body: (compound_statement
+      (command
+        name: (command_name
+          (word))
+        argument: (simple_expansion
+          (variable_name))))))
+
+================================================================================
+A for or select body may be a brace group (2)
+================================================================================
+
+for n; { m; }
+--------------------------------------------------------------------------------
+
+(program
+  (for_statement
+    variable: (variable_name)
+    body: (compound_statement
+      (command
+        name: (command_name
+          (word))))))
+
+================================================================================
+A for or select body may be a brace group (3)
+================================================================================
+
+select x in a; { b; }
+--------------------------------------------------------------------------------
+
+(program
+  (for_statement
+    variable: (variable_name)
+    value: (word)
+    body: (compound_statement
+      (command
+        name: (command_name
+          (word))))))
+
+================================================================================
+A for or select body may be a brace group (4)
+================================================================================
+
+for ((i=0;i<3;i++)); { echo $i; }
+--------------------------------------------------------------------------------
+
+(program
+  (c_style_for_statement
+    initializer: (variable_assignment
+      name: (variable_name)
+      value: (number))
+    condition: (binary_expression
+      left: (word)
+      right: (number))
+    update: (postfix_expression
+      (word))
+    body: (compound_statement
+      (command
+        name: (command_name
+          (word))
+        argument: (simple_expansion
+          (variable_name))))))
+
+================================================================================
+A for or select body may be a brace group (5)
+================================================================================
+
+for n in a
+{ m; } > f
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    body: (for_statement
+      variable: (variable_name)
+      value: (word)
+      body: (compound_statement
+        (command
+          name: (command_name
+            (word)))))
+    redirect: (file_redirect
+      destination: (word))))

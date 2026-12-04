@@ -1364,6 +1364,10 @@
         "required": true,
         "types": [
           {
+            "type": "compound_statement",
+            "named": true
+          },
+          {
             "type": "do_group",
             "named": true
           }
