@@ -1281,6 +1281,8 @@ module.exports = grammar({
       choice(
         noneOf('#', ...SPECIAL_CHARACTERS),
         seq('\\', noneOf('\\s')),
+        // echo \ x: a word may start with an escaped blank (compix patch)
+        '\\ ',
       ),
       repeat(choice(
         noneOf(...SPECIAL_CHARACTERS),

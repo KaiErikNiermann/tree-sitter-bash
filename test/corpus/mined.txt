@@ -1378,8 +1378,10 @@ esac
   (variable_assignment
     (variable_name)
     (concatenation
+      (word)
       (expansion
         (variable_name))
+      (word)
       (expansion
         (variable_name))))
   (command
@@ -1392,11 +1394,13 @@ esac
       (word)
       (word)))
   (case_statement
-    (command_substitution
-      (command
-        (command_name
-          (word))
-        (word)))
+    (concatenation
+      (word)
+      (command_substitution
+        (command
+          (command_name
+            (word))
+          (word))))
     (case_item
       (extglob_pattern))))
 
@@ -2289,3 +2293,30 @@ P="`a --ldflags` `a --libs`"
           (command_name
             (word))
           (word))))))
+
+================================================================================
+A word that starts with an escaped blank
+================================================================================
+
+echo \ # hi
+echo a\ # hi
+echo \  x
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (word)
+    (word))
+  (command
+    (command_name
+      (word))
+    (word)
+    (word))
+  (command
+    (command_name
+      (word))
+    (word)
+    (word)))
