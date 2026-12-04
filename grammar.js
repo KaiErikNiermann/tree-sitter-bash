@@ -617,6 +617,8 @@ module.exports = grammar({
       ),
       field('value', choice(
         $._literal,
+        // x=@(a|b), p=+([0-9]).txt: an extended glob as the value (compix patch)
+        $._extglob_word,
         $.array,
         $._empty_value,
         alias($._comment_word, $.word),

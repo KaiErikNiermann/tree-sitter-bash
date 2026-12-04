@@ -2876,6 +2876,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "_extglob_word"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "array"
               },
               {

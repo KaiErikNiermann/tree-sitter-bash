@@ -3395,3 +3395,96 @@ if ! f() { :; }; then :; fi
         (word))
       (word)
       (word))))
+
+================================================================================
+Extended globs as assignment values
+================================================================================
+
+x=@(a|b)
+pat=+([0-9])
+x=*(a)
+x=!(a)
+x=?(a)
+local x=@(a|b)
+export x=@(a|b)
+readonly p=+([0-9])
+declare -r p=!(*.o)
+p=+([0-9]).txt
+x=*.@(c|h)
+x+=@(a)
+a[1]=@(b)
+x=a@(b)
+x=a* y=(a b) z=$(cmd) w= v=@
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (declaration_command
+    (variable_assignment
+      (variable_name)
+      (extglob_pattern)))
+  (declaration_command
+    (variable_assignment
+      (variable_name)
+      (extglob_pattern)))
+  (declaration_command
+    (variable_assignment
+      (variable_name)
+      (extglob_pattern)))
+  (declaration_command
+    (word)
+    (variable_assignment
+      (variable_name)
+      (extglob_pattern)))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignment
+    (subscript
+      (variable_name)
+      (number))
+    (extglob_pattern))
+  (variable_assignment
+    (variable_name)
+    (extglob_pattern))
+  (variable_assignments
+    (variable_assignment
+      (variable_name)
+      (word))
+    (variable_assignment
+      (variable_name)
+      (array
+        (word)
+        (word)))
+    (variable_assignment
+      (variable_name)
+      (command_substitution
+        (command
+          (command_name
+            (word)))))
+    (variable_assignment
+      (variable_name))
+    (variable_assignment
+      (variable_name)
+      (word))))
