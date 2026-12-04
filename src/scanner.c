@@ -830,8 +830,10 @@ regex:
                         state.in_single_quote = false;
                         advance(lexer);
                         lexer->mark_end(lexer);
-                    } else if (valid_symbols[REGEX_NO_SPACE] && !lexer->eof(lexer) && lexer->lookahead != '\\') {
-                        // [ x = ']' ]: brackets inside quotes do not end the token (compix patch)
+                    } else if ((valid_symbols[REGEX_NO_SPACE] || valid_symbols[REGEX_NO_SLASH]) && !lexer->eof(lexer) &&
+                               lexer->lookahead != '\\') {
+                        // [ x = ']' ]: brackets inside quotes do not end the token; nor does a slash in
+                        // ${u//'https://'/x} (compix patch)
                         advance(lexer);
                         state.advanced_once = true;
                         continue;
@@ -884,6 +886,11 @@ regex:
                         state.last_was_escape = false;
                         break;
                     case '\'':
+                        // ${c##\'}: an escaped quote is a literal (compix patch)
+                        if (state.last_was_escape && !state.in_single_quote) {
+                            state.last_was_escape = false;
+                            break;
+                        }
                         // Enter or exit a single-quoted string.
                         state.in_single_quote = !state.in_single_quote;
                         advance(lexer);

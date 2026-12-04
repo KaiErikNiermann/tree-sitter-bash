@@ -1546,3 +1546,68 @@ Grouping of =, =~ and ! in tests
         (simple_expansion
           (variable_name))
         (regex)))))
+
+================================================================================
+Quotes in expansion patterns
+================================================================================
+
+theme="${theme/ '[GTK2/3]'}"
+k="${k/$'/:'*}"
+c="${c##\'}"
+c="${c%%\'}"
+gcloud cp "${url//'https://s/'/gs://}" x
+x "${PKG_DIR/'/build.sh'/}"
+OPTS="$OPTS ${value//'/\\'}"
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (regex))))
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (regex))))
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (regex))))
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (variable_name)
+        (regex))))
+  (command
+    (command_name
+      (word))
+    (word)
+    (string
+      (expansion
+        (variable_name)
+        (regex)
+        (word)))
+    (word))
+  (command
+    (command_name
+      (word))
+    (string
+      (expansion
+        (variable_name)
+        (regex))))
+  (variable_assignment
+    (variable_name)
+    (string
+      (simple_expansion
+        (variable_name))
+      (expansion
+        (variable_name)
+        (regex)))))
