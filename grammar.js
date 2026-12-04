@@ -757,7 +757,8 @@ module.exports = grammar({
     _quoted_compare_operator: _ => token(prec(1, seq(
       choice('"<"', '">"', "'<'", "'>'", '\\<', '\\>'), /[ \t]/))),
 
-    ternary_expression: $ => prec.left(PREC.TERNARY, seq(
+    // ?: groups to the right, as in bash: 1 ? 0 : 1 ? 2 : 3 is 0 (compix patch)
+    ternary_expression: $ => prec.right(PREC.TERNARY, seq(
       field('condition', $._expression),
       '?',
       field('consequence', $._expression),
@@ -916,7 +917,8 @@ module.exports = grammar({
       }));
     },
 
-    _arithmetic_ternary_expression: $ => prec.left(PREC.TERNARY, seq(
+    // ?: groups to the right, as in bash (compix patch)
+    _arithmetic_ternary_expression: $ => prec.right(PREC.TERNARY, seq(
       field('condition', $._arithmetic_expression),
       '?',
       field('consequence', $._arithmetic_expression),

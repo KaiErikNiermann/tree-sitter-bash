@@ -2528,3 +2528,35 @@ echo ${x:-word} ${x: -1} ${x:1:2}
       (variable_name)
       (number)
       (number))))
+
+================================================================================
+A ternary groups to the right
+================================================================================
+
+echo $((1 ? 0 : 1 ? 2 : 3))
+((x = a ? b : c ? d : e))
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (arithmetic_expansion
+      (ternary_expression
+        (number)
+        (number)
+        (ternary_expression
+          (number)
+          (number)
+          (number)))))
+  (compound_statement
+    (binary_expression
+      (variable_name)
+      (ternary_expression
+        (variable_name)
+        (variable_name)
+        (ternary_expression
+          (variable_name)
+          (variable_name)
+          (variable_name))))))

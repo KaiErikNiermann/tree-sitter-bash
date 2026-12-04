@@ -4400,7 +4400,7 @@
       }
     },
     "ternary_expression": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 2,
       "content": {
         "type": "SEQ",
@@ -5688,7 +5688,7 @@
       ]
     },
     "_arithmetic_ternary_expression": {
-      "type": "PREC_LEFT",
+      "type": "PREC_RIGHT",
       "value": 2,
       "content": {
         "type": "SEQ",
