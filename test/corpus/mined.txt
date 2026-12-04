@@ -752,14 +752,9 @@ Quoted brackets and spaces after = in a test
             (variable_name))))
       (parenthesized_expression
         (binary_expression
-          (binary_expression
-            (simple_expansion
-              (variable_name))
-            (regex))
-          (concatenation
-            (string
-              (string_content))
-            (word))))))
+          (simple_expansion
+            (variable_name))
+          (regex)))))
   (test_command
     (binary_expression
       (binary_expression
@@ -1458,3 +1453,50 @@ a=(/x/!(*.conf))
       (command
         (command_name
           (word))))))
+
+================================================================================
+Regexes after =~ in [[ ]]
+================================================================================
+
+[[ $a =~ "lit "([^ ]*).* ]]
+[[ $n =~ \[[^]]*\] ]]
+[[ $t =~ \
+  ^$p([^0-9]*)(.*) ]]
+[[ -n x && ("$v" =~ 1\.([6-9]|[0-9]{2})) ]]
+[[ $a =~ "x" ]]
+
+--------------------------------------------------------------------------------
+
+(program
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (regex)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (regex)))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (regex)))
+  (test_command
+    (binary_expression
+      (unary_expression
+        (test_operator)
+        (word))
+      (parenthesized_expression
+        (binary_expression
+          (string
+            (simple_expansion
+              (variable_name)))
+          (regex)))))
+  (test_command
+    (binary_expression
+      (simple_expansion
+        (variable_name))
+      (string
+        (string_content)))))

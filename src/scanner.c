@@ -743,12 +743,49 @@ regex:
         if (valid_symbols[REGEX_NO_SPACE] && lexer->lookahead == '\\') {
             advance(lexer);
             if (lexer->lookahead == '\n' || lexer->lookahead == '\r') {
-                return false;
+                // [[ $t =~ \<newline> ^x(.*) ]]: the regex is on the next line; the token takes the
+                // continuation with it. A quoted operand there is not a regex (compix patch).
+                if (lexer->lookahead == '\r') {
+                    advance(lexer);
+                }
+                if (lexer->lookahead == '\n') {
+                    advance(lexer);
+                }
+                while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+                    advance(lexer);
+                }
+                if (lexer->lookahead == '"' || lexer->lookahead == '\'' || lexer->lookahead == '\\' ||
+                    iswspace(lexer->lookahead) || lexer->eof(lexer)) {
+                    return false;
+                }
+            } else {
+                pre_escape = true;
             }
-            pre_escape = true;
         }
 
-        if ((lexer->lookahead != '"' && lexer->lookahead != '\'') ||
+        // [[ $v =~ "git version "([^ ]*).* ]]: a regex may start with a quoted part when a group
+        // follows it at once (compix patch).
+        bool quoted_start = false;
+        if (valid_symbols[REGEX_NO_SPACE] && !valid_symbols[REGEX] && !valid_symbols[REGEX_NO_SLASH] &&
+            !pre_escape && lexer->lookahead == '"') {
+            advance(lexer);
+            while (lexer->lookahead != '"' && !lexer->eof(lexer)) {
+                if (lexer->lookahead == '\\') {
+                    advance(lexer);
+                }
+                advance(lexer);
+            }
+            if (lexer->eof(lexer)) {
+                return false;
+            }
+            advance(lexer);
+            if (lexer->lookahead != '(') {
+                return false;
+            }
+            quoted_start = true;
+        }
+
+        if (quoted_start || (lexer->lookahead != '"' && lexer->lookahead != '\'') ||
             ((lexer->lookahead == '$' || lexer->lookahead == '\'') && valid_symbols[REGEX_NO_SLASH]) ||
             (lexer->lookahead == '\'' && valid_symbols[REGEX_NO_SPACE])) {
             typedef struct {
@@ -774,6 +811,10 @@ regex:
 
             State state = {false, false, false, false, false, 0, 0, 0};
             bool in_double_quote = false;  // spaces inside "..." do not end an `=` pattern (compix patch)
+            if (quoted_start) {
+                state.found_non_alnumdollarunderdash = true;
+                state.advanced_once = true;
+            }
             if (pre_escape) {
                 // the backslash was consumed above, the escaped character is part of the regex
                 state.found_non_alnumdollarunderdash = true;
@@ -854,6 +895,15 @@ regex:
                         break;
                 }
 
+                // [[ ($a =~ b|c) ]]: the regex ends at the closing paren of the group around it, and
+                // takes what it has read (upstream returned an empty token) (compix patch)
+                if (state.done && valid_symbols[REGEX_NO_SPACE] && !valid_symbols[REGEX] &&
+                    !valid_symbols[REGEX_NO_SLASH]) {
+                    lexer->mark_end(lexer);
+                    lexer->result_symbol = REGEX_NO_SPACE;
+                    return state.found_non_alnumdollarunderdash;
+                }
+
                 if (!state.done) {
                     if (valid_symbols[REGEX]) {
                         bool was_space = !state.in_single_quote && iswspace(lexer->lookahead);
@@ -919,7 +969,17 @@ regex:
                                 lexer->lookahead != '_') {
                                 state.found_non_alnumdollarunderdash = true;
                             }
+                            bool opens_bracket = lexer->lookahead == '[';
                             advance(lexer);
+                            // [^]]* and []x]: a ] first in a bracket expression is a literal (compix patch)
+                            if (opens_bracket) {
+                                if (lexer->lookahead == '^') {
+                                    advance(lexer);
+                                }
+                                if (lexer->lookahead == ']') {
+                                    advance(lexer);
+                                }
+                            }
                         }
                     }
                 }
