@@ -3488,3 +3488,95 @@ x=a* y=(a b) z=$(cmd) w= v=@
     (variable_assignment
       (variable_name)
       (word))))
+
+================================================================================
+A list is not a pipeline operand
+================================================================================
+
+a | b | c && d
+a | b | c || d; e
+a | b && c | d
+x | y | tee -a "$log"
+exitcode="${PIPESTATUS[0]}"
+if [ -z "$z" ]; then :; fi
+
+--------------------------------------------------------------------------------
+
+(program
+  (list
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))))
+  (list
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))))
+  (command
+    (command_name
+      (word)))
+  (list
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))))
+    (pipeline
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word)))))
+  (pipeline
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))
+      (word)
+      (string
+        (simple_expansion
+          (variable_name)))))
+  (variable_assignment
+    (variable_name)
+    (string
+      (expansion
+        (subscript
+          (variable_name)
+          (number)))))
+  (if_statement
+    (test_command
+      (unary_expression
+        (test_operator)
+        (string
+          (simple_expansion
+            (variable_name)))))
+    (command
+      (command_name
+        (word)))))

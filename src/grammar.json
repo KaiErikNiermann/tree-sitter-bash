@@ -285,10 +285,6 @@
           },
           {
             "type": "SYMBOL",
-            "name": "list"
-          },
-          {
-            "type": "SYMBOL",
             "name": "compound_statement"
           },
           {

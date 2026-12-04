@@ -225,7 +225,7 @@ module.exports = grammar({
       $.while_statement,
       $.if_statement,
       $.case_statement,
-      $.list,
+      // no list: a | b | c && d is (a | b | c) && d; a list is not an operand of a pipeline (compix patch)
       $.compound_statement,
       $.function_definition,
       $.subshell,
