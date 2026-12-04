@@ -130,10 +130,30 @@ module.exports = grammar({
       optional($._terminator),
     )),
 
-    _terminated_statement: $ => repeat1(seq(
+    _terminated_statement: $ => choice(
+      $._statements_terminated,
+      // while case $x in a) ;; esac do, if (true) then, do { x; } done: bash reads a reserved word
+      // right after a compound command closes, with no ; or newline before it. Both choices share
+      // _statements_terminated so the parser does not fork at the start of every body (compix patch)
+      seq(optional($._statements_terminated), $._unterminated_compound),
+    ),
+
+    _statements_terminated: $ => repeat1(seq(
       $._statement,
       $._terminator,
     )),
+
+    // [[ ]] and [ ] share test_command, so `[ x ] then`, which bash rejects, is accepted too.
+    _unterminated_compound: $ => choice(
+      $.subshell,
+      $.compound_statement,
+      $.test_command,
+      $.case_statement,
+      $.if_statement,
+      $.while_statement,
+      $.for_statement,
+      $.c_style_for_statement,
+    ),
 
     // Statements
 

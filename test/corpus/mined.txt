@@ -1839,3 +1839,134 @@ ls
   (command
     (command_name
       (word))))
+
+================================================================================
+Reserved word right after a compound command
+================================================================================
+
+while case $x in a) true ;; esac do echo hi; done
+if (true) then :; fi
+if { true; } then :; fi
+if [[ -n x ]] then :; fi
+for i in 1; do { echo; } done
+if true; then { :; } fi
+if true; then :; else (:) fi
+if ((1)) then :; fi
+while if true; then true; fi do echo; done
+if true; then :; elif { :; } then :; fi
+until [ 1 ]; do while :; do :; done done
+
+--------------------------------------------------------------------------------
+
+(program
+  (while_statement
+    (case_statement
+      (simple_expansion
+        (variable_name))
+      (case_item
+        (word)
+        (command
+          (command_name
+            (word)))))
+    (do_group
+      (command
+        (command_name
+          (word))
+        (word))))
+  (if_statement
+    (subshell
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))))
+  (if_statement
+    (compound_statement
+      (command
+        (command_name
+          (word))))
+    (command
+      (command_name
+        (word))))
+  (if_statement
+    (test_command
+      (unary_expression
+        (test_operator)
+        (word)))
+    (command
+      (command_name
+        (word))))
+  (for_statement
+    (variable_name)
+    (number)
+    (do_group
+      (compound_statement
+        (command
+          (command_name
+            (word))))))
+  (if_statement
+    (command
+      (command_name
+        (word)))
+    (compound_statement
+      (command
+        (command_name
+          (word)))))
+  (if_statement
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word)))
+    (else_clause
+      (subshell
+        (command
+          (command_name
+            (word))))))
+  (if_statement
+    (compound_statement
+      (number))
+    (command
+      (command_name
+        (word))))
+  (while_statement
+    (if_statement
+      (command
+        (command_name
+          (word)))
+      (command
+        (command_name
+          (word))))
+    (do_group
+      (command
+        (command_name
+          (word)))))
+  (if_statement
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word)))
+    (elif_clause
+      (compound_statement
+        (command
+          (command_name
+            (word))))
+      (command
+        (command_name
+          (word)))))
+  (while_statement
+    (test_command
+      (number))
+    (do_group
+      (while_statement
+        (command
+          (command_name
+            (word)))
+        (do_group
+          (command
+            (command_name
+              (word))))))))
