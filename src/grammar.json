@@ -3182,13 +3182,8 @@
               "type": "CHOICE",
               "members": [
                 {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_heredoc_pipeline"
-                  },
-                  "named": true,
-                  "value": "pipeline"
+                  "type": "SYMBOL",
+                  "name": "_heredoc_piped"
                 },
                 {
                   "type": "SEQ",
@@ -3215,13 +3210,8 @@
                               "name": "_heredoc_expression"
                             },
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_heredoc_pipeline"
-                              },
-                              "named": true,
-                              "value": "pipeline"
+                              "type": "SYMBOL",
+                              "name": "_heredoc_piped"
                             },
                             {
                               "type": "SYMBOL",
@@ -3258,13 +3248,8 @@
                               "name": "_heredoc_list"
                             },
                             {
-                              "type": "ALIAS",
-                              "content": {
-                                "type": "SYMBOL",
-                                "name": "_heredoc_pipeline"
-                              },
-                              "named": true,
-                              "value": "pipeline"
+                              "type": "SYMBOL",
+                              "name": "_heredoc_piped"
                             },
                             {
                               "type": "SYMBOL",
@@ -3295,13 +3280,8 @@
                                           "name": "_heredoc_list"
                                         },
                                         {
-                                          "type": "ALIAS",
-                                          "content": {
-                                            "type": "SYMBOL",
-                                            "name": "_heredoc_pipeline"
-                                          },
-                                          "named": true,
-                                          "value": "pipeline"
+                                          "type": "SYMBOL",
+                                          "name": "_heredoc_piped"
                                         },
                                         {
                                           "type": "SYMBOL",
@@ -3377,6 +3357,32 @@
         }
       ]
     },
+    "_heredoc_piped": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_heredoc_pipeline"
+          },
+          "named": true,
+          "value": "pipeline"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_heredoc_list"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        }
+      ]
+    },
     "_heredoc_expression": {
       "type": "SEQ",
       "members": [
@@ -3404,6 +3410,18 @@
             "type": "SYMBOL",
             "name": "_statement"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_heredoc_list"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },

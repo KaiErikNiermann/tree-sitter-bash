@@ -621,13 +621,13 @@ module.exports = grammar({
       choice('<<', '<<-'),
       $.heredoc_start,
       optional(choice(
-        alias($._heredoc_pipeline, $.pipeline),
+        $._heredoc_piped,
         seq(
           field('redirect', repeat1($._redirect)),
           optional(choice(
             $._heredoc_expression,
             // cat <<EOF 2>&1 | tail (compix patch)
-            alias($._heredoc_pipeline, $.pipeline),
+            $._heredoc_piped,
             $._heredoc_list,
           )),
         ),
@@ -635,7 +635,7 @@ module.exports = grammar({
         // cat <<EOF x | wc, cat <<EOF x && y: a pipeline or && || after the arguments too (compix patch)
         seq($._heredoc_command, optional(choice(
           $._heredoc_list,
-          alias($._heredoc_pipeline, $.pipeline),
+          $._heredoc_piped,
           $._heredoc_expression,
           // cat <<EOF x >f | wc: redirections after the arguments, then the same tail; a word after
           // a redirection is one more destination, as after a command (compix patch)
@@ -643,7 +643,7 @@ module.exports = grammar({
             field('redirect', repeat1($._redirect)),
             optional(choice(
               $._heredoc_list,
-              alias($._heredoc_pipeline, $.pipeline),
+              $._heredoc_piped,
               $._heredoc_expression,
             )),
           ),
@@ -659,9 +659,16 @@ module.exports = grammar({
       $._statement,
     ),
 
+    // the pipeline node ends before a following ; or &, which belong to the heredoc's line
+    _heredoc_piped: $ => seq(
+      alias($._heredoc_pipeline, $.pipeline),
+      optional($._heredoc_list),
+    ),
+
     _heredoc_expression: $ => seq(
       field('operator', choice('||', '&&')),
       field('right', $._statement),
+      optional($._heredoc_list),
     ),
 
     _heredoc_command: $ => repeat1(field('argument', $._literal)),
