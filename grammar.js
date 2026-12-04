@@ -54,6 +54,8 @@ module.exports = grammar({
     [$.redirected_statement, $.command_substitution],
     [$.function_definition, $.command_name],
     [$.pipeline],
+    // for ... done 3<<<x reads as either redirected_statement form (compix patch)
+    [$.herestring_redirect, $._numbered_herestring_redirect],
   ],
 
   inline: $ => [
@@ -214,6 +216,9 @@ module.exports = grammar({
           repeat1(choice(
             $.file_redirect,
             $.heredoc_redirect,
+            // cat 10<<<x: after a command a numbered here-string is read here, since the
+            // number ends the command (compix patch)
+            alias($._numbered_herestring_redirect, $.herestring_redirect),
           )),
           // cat > f <<< "$x": here-strings after the redirections (compix patch)
           repeat($.herestring_redirect),
@@ -660,6 +665,12 @@ module.exports = grammar({
 
     herestring_redirect: $ => prec.left(seq(
       field('descriptor', optional($.file_descriptor)),
+      '<<<',
+      $._literal,
+    )),
+
+    _numbered_herestring_redirect: $ => prec(-1, seq(
+      field('descriptor', $.file_descriptor),
       '<<<',
       $._literal,
     )),

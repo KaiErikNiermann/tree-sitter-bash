@@ -2055,3 +2055,33 @@ echo ==; ls
   (command
     (command_name
       (word))))
+
+================================================================================
+Here-string with a file descriptor number after a command
+================================================================================
+
+cat /dev/fd/10 10<<<"test"
+cat 3<<<x 2>&1
+
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word))
+      (word))
+    (herestring_redirect
+      (file_descriptor)
+      (string
+        (string_content))))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (herestring_redirect
+      (file_descriptor)
+      (word))
+    (file_redirect
+      (file_descriptor)
+      (number))))
