@@ -463,13 +463,16 @@ module.exports = grammar({
       ),
       seq(
         '((',
-        repeat(
-          seq(
-            $._arithmetic_expression,
-            ',',
+        // (( )) and (()): bash takes the raw text of the command, which may be empty (compix patch)
+        optional(seq(
+          repeat(
+            seq(
+              $._arithmetic_expression,
+              ',',
+            ),
           ),
-        ),
-        $._arithmetic_expression,
+          $._arithmetic_expression,
+        )),
         '))'),
     ),
 
@@ -908,7 +911,7 @@ module.exports = grammar({
     },
 
     arithmetic_expansion: $ => choice(
-      seq('$((', commaSep1($._arithmetic_expression), '))'),
+      seq('$((', optional(commaSep1($._arithmetic_expression)), '))'),
       seq('$[', $._arithmetic_expression, ']'),
     ),
 

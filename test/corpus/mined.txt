@@ -3262,3 +3262,50 @@ A numbered redirection after the operands of a test
     redirect: (file_redirect
       descriptor: (file_descriptor)
       destination: (word))))
+
+================================================================================
+Empty arithmetic command and expansion
+================================================================================
+
+(( ))
+(())
+((  ))
+((
+))
+x=$(( ))
+echo $(( ))
+a=$(())
+if (( )); then :; fi
+echo $( (cd x) )
+
+--------------------------------------------------------------------------------
+
+(program
+  (compound_statement)
+  (compound_statement)
+  (compound_statement)
+  (compound_statement)
+  (variable_assignment
+    (variable_name)
+    (arithmetic_expansion))
+  (command
+    (command_name
+      (word))
+    (arithmetic_expansion))
+  (variable_assignment
+    (variable_name)
+    (arithmetic_expansion))
+  (if_statement
+    (compound_statement)
+    (command
+      (command_name
+        (word))))
+  (command
+    (command_name
+      (word))
+    (command_substitution
+      (subshell
+        (command
+          (command_name
+            (word))
+          (word))))))
