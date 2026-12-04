@@ -395,6 +395,12 @@ static bool scan(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
                 if (lexer->lookahead == '"' || lexer->lookahead == '\'' || lexer->lookahead == '\\') {
                     return true;
                 }
+                // "a"*[\ \t]*: an escaped blank or tab goes on the word too, unless a blank or the end
+                // follows it (case \ $(x)\  in keeps its `in`) (compix patch)
+                if (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+                    advance(lexer);
+                    return !iswspace(lexer->lookahead) && !lexer->eof(lexer);
+                }
                 if (lexer->eof(lexer)) {
                     return false;
                 }
