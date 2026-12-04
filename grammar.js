@@ -135,6 +135,8 @@ module.exports = grammar({
     $._dollar_paren_subshell,
     $._lone_operator,
     $._time_option,
+    $._lone_backslash,
+    $._eof_continuation,
     $.__error_recovery,
   ],
 
@@ -154,7 +156,10 @@ module.exports = grammar({
   word: $ => $.word,
 
   rules: {
-    program: $ => optional($._statements),
+    // The generated lexer skips a line continuation as whitespace and then does not accept the end of the
+    // input, so `echo a \<newline>` at the end of the file was an ERROR; the scanner returns this
+    // zero-width token there instead (compix patch)
+    program: $ => seq(optional($._statements), optional($._eof_continuation)),
 
     _statements: $ => prec(1, seq(
       repeat(seq(
@@ -971,6 +976,7 @@ module.exports = grammar({
 
     _primary_expression: $ => choice(
       $.word,
+      alias($._lone_backslash, $.word),
       alias($.test_operator, $.word),
       $.string,
       $.raw_string,

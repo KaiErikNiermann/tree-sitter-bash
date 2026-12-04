@@ -44,6 +44,8 @@ enum TokenType {
     DOLLAR_PAREN_SUBSHELL,
     LONE_OPERATOR,
     TIME_OPTION,
+    LONE_BACKSLASH,
+    EOF_CONTINUATION,
     ERROR_RECOVERY,
 };
 
@@ -574,6 +576,8 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
     bool glob_first_consumed = false;
     // set when scan_bare_dollar has run once in this call (compix patch)
     bool bare_dollar_tried = false;
+    // set when the test-operator code has skipped a line continuation (compix patch)
+    bool continued = false;
     bool symbols_after_blank[ERROR_RECOVERY + 1];
     if (valid_symbols[DOLLAR_PAREN_SUBSHELL] && !in_error_recovery(valid_symbols)) {
         switch (scan_dollar_paren_subshell(lexer, valid_symbols)) {
@@ -671,8 +675,24 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
                     advance(lexer);
                     return !iswspace(lexer->lookahead) && !lexer->eof(lexer);
                 }
+                // a\ at the end of the input: the backslash is a literal part of the word (compix patch)
                 if (lexer->eof(lexer)) {
-                    return false;
+                    return true;
+                }
+                // a\<newline> at the end of the input: the continuation is skipped, with the zero-width
+                // token the end of the input needs (see the test-operator code below)
+                if (valid_symbols[EOF_CONTINUATION]) {
+                    if (lexer->lookahead == '\r') {
+                        advance(lexer);
+                    }
+                    if (lexer->lookahead == '\n') {
+                        advance(lexer);
+                        if (lexer->eof(lexer)) {
+                            lexer->mark_end(lexer);
+                            lexer->result_symbol = EOF_CONTINUATION;
+                            return true;
+                        }
+                    }
                 }
             } else {
                 return true;
@@ -764,9 +784,16 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
             if (valid_symbols[REGEX_NO_SPACE]) {
                 goto regex;
             }
-            skip(lexer);
+            // advance, not skip: a backslash that ends the input is a word of its own. A skip below moves the
+            // start of the token past the backslash again, so a continuation is still whitespace (compix patch)
+            advance(lexer);
 
             if (lexer->eof(lexer)) {
+                if (valid_symbols[LONE_BACKSLASH]) {
+                    lexer->mark_end(lexer);
+                    lexer->result_symbol = LONE_BACKSLASH;
+                    return true;
+                }
                 return false;
             }
 
@@ -780,10 +807,18 @@ static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symb
             } else {
                 return false;
             }
+            continued = true;
 
             while (iswspace(lexer->lookahead)) {
                 skip(lexer);
             }
+        }
+
+        // `echo a \<newline>` ends the input: the lexer generated for the grammar does not accept the end
+        // after a skipped continuation, so a zero-width token stands for it (compix patch)
+        if (continued && lexer->eof(lexer) && valid_symbols[EOF_CONTINUATION]) {
+            lexer->result_symbol = EOF_CONTINUATION;
+            return true;
         }
 
         if (lexer->lookahead == '\n' && !valid_symbols[NEWLINE]) {

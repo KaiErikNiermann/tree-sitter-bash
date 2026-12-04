@@ -4,14 +4,31 @@
   "word": "word",
   "rules": {
     "program": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
-          "type": "SYMBOL",
-          "name": "_statements"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_statements"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
-          "type": "BLANK"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_eof_continuation"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -5409,6 +5426,15 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
+            "name": "_lone_backslash"
+          },
+          "named": true,
+          "value": "word"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
             "name": "test_operator"
           },
           "named": true,
@@ -9105,6 +9131,14 @@
     {
       "type": "SYMBOL",
       "name": "_time_option"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_lone_backslash"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_eof_continuation"
     },
     {
       "type": "SYMBOL",
