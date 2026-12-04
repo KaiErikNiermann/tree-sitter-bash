@@ -65,6 +65,38 @@ typedef struct {
     Array(Heredoc) heredocs;
 } Scanner;
 
+/* Writes code point `c` as UTF-8 into `out` (at most 4 bytes) and returns the byte count. */
+static inline uint32_t encode_utf8(int32_t c, char *out) {
+    if (c < 0x80) {
+        out[0] = (char)c;
+        return 1;
+    }
+    if (c < 0x800) {
+        out[0] = (char)(0xC0 | (c >> 6));
+        out[1] = (char)(0x80 | (c & 0x3F));
+        return 2;
+    }
+    if (c < 0x10000) {
+        out[0] = (char)(0xE0 | (c >> 12));
+        out[1] = (char)(0x80 | ((c >> 6) & 0x3F));
+        out[2] = (char)(0x80 | (c & 0x3F));
+        return 3;
+    }
+    out[0] = (char)(0xF0 | (c >> 18));
+    out[1] = (char)(0x80 | ((c >> 12) & 0x3F));
+    out[2] = (char)(0x80 | ((c >> 6) & 0x3F));
+    out[3] = (char)(0x80 | (c & 0x3F));
+    return 4;
+}
+
+static inline void push_code_point(String *string, int32_t c) {
+    char bytes[4];
+    uint32_t n = encode_utf8(c, bytes);
+    for (uint32_t i = 0; i < n; i++) {
+        array_push(string, bytes[i]);
+    }
+}
+
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
 static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
@@ -181,7 +213,8 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word) {
             }
         }
         empty = false;
-        array_push(unquoted_word, lexer->lookahead);
+        // a delimiter like é is kept as UTF-8 bytes, not cut to one byte (compix patch)
+        push_code_point(unquoted_word, lexer->lookahead);
         advance(lexer);
     }
     array_push(unquoted_word, '\0');
@@ -240,12 +273,24 @@ static bool scan_heredoc_end_identifier(Heredoc *heredoc, TSLexer *lexer) {
     // heredoc delimiter
     int32_t size = 0;
     if (heredoc->delimiter.size > 0) {
-        while (lexer->lookahead != '\0' && lexer->lookahead != '\n' &&
-               (int32_t)*array_get(&heredoc->delimiter, size) == lexer->lookahead &&
-               heredoc->current_leading_word.size < heredoc->delimiter.size) {
-            array_push(&heredoc->current_leading_word, lexer->lookahead);
+        // Compared code point by code point against the UTF-8 bytes of the delimiter (compix patch;
+        // upstream compared a code point with one byte, so <<é never ended).
+        for (;;) {
+            char bytes[4];
+            if (lexer->lookahead == '\0' || lexer->lookahead == '\n') {
+                break;
+            }
+            uint32_t n = encode_utf8(lexer->lookahead, bytes);
+            if ((uint32_t)size + n > heredoc->delimiter.size ||
+                memcmp(&heredoc->delimiter.contents[size], bytes, n) != 0 ||
+                heredoc->current_leading_word.size >= heredoc->delimiter.size) {
+                break;
+            }
+            for (uint32_t i = 0; i < n; i++) {
+                array_push(&heredoc->current_leading_word, bytes[i]);
+            }
             advance(lexer);
-            size++;
+            size += (int32_t)n;
         }
     }
     array_push(&heredoc->current_leading_word, '\0');
