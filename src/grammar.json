@@ -2191,6 +2191,14 @@
               }
             },
             {
+              "type": "PREC",
+              "value": 1,
+              "content": {
+                "type": "SYMBOL",
+                "name": "variable_assignments"
+              }
+            },
+            {
               "type": "SYMBOL",
               "name": "test_command"
             },
@@ -2571,20 +2579,24 @@
       ]
     },
     "variable_assignments": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "variable_assignment"
-        },
-        {
-          "type": "REPEAT1",
-          "content": {
+      "type": "PREC_DYNAMIC",
+      "value": 10,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
             "type": "SYMBOL",
             "name": "variable_assignment"
+          },
+          {
+            "type": "REPEAT1",
+            "content": {
+              "type": "SYMBOL",
+              "name": "variable_assignment"
+            }
           }
-        }
-      ]
+        ]
+      }
     },
     "subscript": {
       "type": "SEQ",

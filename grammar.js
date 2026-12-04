@@ -461,6 +461,8 @@ module.exports = grammar({
       choice(
         prec(2, $.command),
         prec(1, $.variable_assignment),
+        // if ! A=1 B=2; then (compix patch)
+        prec(1, $.variable_assignments),
         $.test_command,
         $.subshell,
         // POSIX allows ! before any pipeline, so before every compound
@@ -541,7 +543,10 @@ module.exports = grammar({
       )),
     ),
 
-    variable_assignments: $ => seq($.variable_assignment, repeat1($.variable_assignment)),
+    // a=1 b=2 <newline> foo: the assignments end at the newline; without the dynamic precedence the
+    // command reading on over the newline won. It is large so that it also outweighs the -1 of a
+    // redirected_statement later in the alternative (compix patch)
+    variable_assignments: $ => prec.dynamic(10, seq($.variable_assignment, repeat1($.variable_assignment))),
 
     subscript: $ => seq(
       field('name', $.variable_name),

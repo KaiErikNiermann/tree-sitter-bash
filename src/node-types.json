@@ -1684,6 +1684,10 @@
           "named": true
         },
         {
+          "type": "variable_assignments",
+          "named": true
+        },
+        {
           "type": "while_statement",
           "named": true
         }

@@ -1742,3 +1742,65 @@ EOF
       (heredoc_start)
       (heredoc_body)
       (heredoc_end))))
+
+================================================================================
+Two assignments then a command on the next line
+================================================================================
+
+a=1 b=2
+foo
+a= c=
+b=
+if true; then true; fi
+local x
+y=1 z=2
+if ! A=1 B=2; then :; fi
+
+--------------------------------------------------------------------------------
+
+(program
+  (variable_assignments
+    (variable_assignment
+      (variable_name)
+      (number))
+    (variable_assignment
+      (variable_name)
+      (number)))
+  (command
+    (command_name
+      (word)))
+  (variable_assignments
+    (variable_assignment
+      (variable_name))
+    (variable_assignment
+      (variable_name)))
+  (variable_assignment
+    (variable_name))
+  (if_statement
+    (command
+      (command_name
+        (word)))
+    (command
+      (command_name
+        (word))))
+  (declaration_command
+    (variable_name))
+  (variable_assignments
+    (variable_assignment
+      (variable_name)
+      (number))
+    (variable_assignment
+      (variable_name)
+      (number)))
+  (if_statement
+    (negated_command
+      (variable_assignments
+        (variable_assignment
+          (variable_name)
+          (number))
+        (variable_assignment
+          (variable_name)
+          (number))))
+    (command
+      (command_name
+        (word)))))
