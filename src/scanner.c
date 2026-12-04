@@ -41,6 +41,7 @@ enum TokenType {
     BACKTICK_COMMENT,
     SUBSCRIPT_NAME,
     TEST_CLOSE_MARKER,
+    DOLLAR_PAREN_SUBSHELL,
     ERROR_RECOVERY,
 };
 
@@ -234,6 +235,20 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word) {
     return !empty || closed;
 }
 
+// The lexer is past a `$`: it is a bare `$` unless what follows can start an expansion.
+static inline bool finish_bare_dollar(TSLexer *lexer) {
+    lexer->result_symbol = BARE_DOLLAR;
+    lexer->mark_end(lexer);
+    // grep -q 404$, sed s/x$/y/: a `$` that cannot start an expansion is a literal (compix patch;
+    // upstream took it only before a blank or a quote).
+    int32_t c = lexer->lookahead;
+    if (lexer->eof(lexer) || c == '\"') {
+        return true;
+    }
+    return !(iswalnum(c) || c == '_' || c == '{' || c == '(' || c == '[' || c == '\'' || c == '@' ||
+             c == '*' || c == '#' || c == '?' || c == '-' || c == '$' || c == '!' || c == '`');
+}
+
 static inline bool scan_bare_dollar(TSLexer *lexer) {
     while (iswspace(lexer->lookahead) && lexer->lookahead != '\n' && !lexer->eof(lexer)) {
         skip(lexer);
@@ -241,16 +256,7 @@ static inline bool scan_bare_dollar(TSLexer *lexer) {
 
     if (lexer->lookahead == '$') {
         advance(lexer);
-        lexer->result_symbol = BARE_DOLLAR;
-        lexer->mark_end(lexer);
-        // grep -q 404$, sed s/x$/y/: a `$` that cannot start an expansion is a literal (compix patch;
-        // upstream took it only before a blank or a quote).
-        int32_t c = lexer->lookahead;
-        if (lexer->eof(lexer) || c == '\"') {
-            return true;
-        }
-        return !(iswalnum(c) || c == '_' || c == '{' || c == '(' || c == '[' || c == '\'' || c == '@' ||
-                 c == '*' || c == '#' || c == '?' || c == '-' || c == '$' || c == '!' || c == '`');
+        return finish_bare_dollar(lexer);
     }
 
     return false;
@@ -413,11 +419,122 @@ static bool scan_heredoc_content(Scanner *scanner, TSLexer *lexer, enum TokenTyp
     }
 }
 
+// $((echo a || echo b) && echo ttf): bash 5.3 reads $(( ... )) as a balanced string and decides at
+// expansion time (subst.c, param_expand): the text inside $( ) is arithmetic only when it starts with
+// ( and its first group closes right before the final ), otherwise it is a command substitution whose
+// body starts with a subshell ($((1) + (2)) is one too). Scan ahead to the end of the first group and
+// return just `$(` in the second case; in the first the internal lexer reads $(( (compix patch).
+enum DollarParenScan { DOLLAR_PAREN_NONE, DOLLAR_PAREN_NONE_AFTER_BLANK, DOLLAR_PAREN_TRUE, DOLLAR_PAREN_FALSE };
+
+// Blanks are skipped only where no token that looks at a leading blank is valid; after a skipped blank
+// the caller goes on without the concat tokens, which a blank rules out. Once the `$` is consumed the
+// answer is final: a bare `$` is finished here, and `$(` or `$((` is left to the internal lexer.
+static enum DollarParenScan scan_dollar_paren_subshell(TSLexer *lexer, const bool *valid_symbols) {
+    // where a token that reads a `$` itself is valid, leave it alone
+    if (valid_symbols[HEREDOC_BODY_BEGINNING] || valid_symbols[SIMPLE_HEREDOC_BODY] || valid_symbols[HEREDOC_CONTENT] ||
+        valid_symbols[HEREDOC_END] || valid_symbols[REGEX] || valid_symbols[REGEX_NO_SLASH] ||
+        valid_symbols[REGEX_NO_SPACE] || valid_symbols[EXPANSION_WORD]) {
+        return DOLLAR_PAREN_NONE;
+    }
+    bool skipped = false;
+    // x= y: the empty value looks at the blank after the `=`
+    while (!valid_symbols[EMPTY_VALUE] && (lexer->lookahead == ' ' || lexer->lookahead == '\t')) {
+        skip(lexer);
+        skipped = true;
+    }
+    // with no blank before it, a $ may continue the previous word: the concat token comes first
+    if (lexer->lookahead != '$' ||
+        (!skipped && (valid_symbols[CONCAT] || valid_symbols[EXPANSION_CONCAT]))) {
+        return skipped ? DOLLAR_PAREN_NONE_AFTER_BLANK : DOLLAR_PAREN_NONE;
+    }
+    advance(lexer);
+    if (lexer->lookahead != '(') {
+        return valid_symbols[BARE_DOLLAR] && finish_bare_dollar(lexer) ? DOLLAR_PAREN_TRUE : DOLLAR_PAREN_FALSE;
+    }
+    advance(lexer);
+    lexer->mark_end(lexer);
+    if (lexer->lookahead != '(') {
+        return DOLLAR_PAREN_FALSE;
+    }
+    uint32_t depth = 0;
+    while (!lexer->eof(lexer)) {
+        switch (lexer->lookahead) {
+            case '\\':
+                advance(lexer);
+                if (!lexer->eof(lexer)) {
+                    advance(lexer);
+                }
+                break;
+            case '\'':
+                advance(lexer);
+                while (lexer->lookahead != '\'' && !lexer->eof(lexer)) {
+                    advance(lexer);
+                }
+                if (lexer->eof(lexer)) {
+                    return DOLLAR_PAREN_FALSE;
+                }
+                advance(lexer);
+                break;
+            case '"':
+                advance(lexer);
+                while (lexer->lookahead != '"' && !lexer->eof(lexer)) {
+                    if (lexer->lookahead == '\\') {
+                        advance(lexer);
+                        if (lexer->eof(lexer)) {
+                            return DOLLAR_PAREN_FALSE;
+                        }
+                    }
+                    advance(lexer);
+                }
+                if (lexer->eof(lexer)) {
+                    return DOLLAR_PAREN_FALSE;
+                }
+                advance(lexer);
+                break;
+            case '(':
+                depth++;
+                advance(lexer);
+                break;
+            case ')':
+                advance(lexer);
+                if (--depth == 0) {
+                    if (lexer->lookahead == ')') {
+                        return DOLLAR_PAREN_FALSE;
+                    }
+                    lexer->result_symbol = DOLLAR_PAREN_SUBSHELL;
+                    return DOLLAR_PAREN_TRUE;
+                }
+                break;
+            default:
+                advance(lexer);
+                break;
+        }
+    }
+    return DOLLAR_PAREN_FALSE;
+}
+
 static bool scan_tokens(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
     // set when the test-operator code has already consumed the first character of a glob (compix patch)
     bool glob_first_consumed = false;
     // set when scan_bare_dollar has run once in this call (compix patch)
     bool bare_dollar_tried = false;
+    bool symbols_after_blank[ERROR_RECOVERY + 1];
+    if (valid_symbols[DOLLAR_PAREN_SUBSHELL] && !in_error_recovery(valid_symbols)) {
+        switch (scan_dollar_paren_subshell(lexer, valid_symbols)) {
+            case DOLLAR_PAREN_TRUE:
+                return true;
+            case DOLLAR_PAREN_FALSE:
+                return false;
+            case DOLLAR_PAREN_NONE_AFTER_BLANK:
+                memcpy(symbols_after_blank, valid_symbols, sizeof(symbols_after_blank));
+                symbols_after_blank[CONCAT] = false;
+                symbols_after_blank[EXPANSION_CONCAT] = false;
+                valid_symbols = symbols_after_blank;
+                break;
+            case DOLLAR_PAREN_NONE:
+                break;
+        }
+    }
     // a[b[i]]: the name of a subscript inside a subscript index; only a name followed by `[` is one
     // (a[RANDOM%n] and a[x#] keep the word they were) (compix patch)
     if (valid_symbols[SUBSCRIPT_NAME] && !in_error_recovery(valid_symbols)) {

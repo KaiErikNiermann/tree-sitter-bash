@@ -108,6 +108,7 @@ module.exports = grammar({
     $.comment,
     $._subscript_name,
     $._test_close_marker,
+    $._dollar_paren_subshell,
     $.__error_recovery,
   ],
 
@@ -1245,6 +1246,9 @@ module.exports = grammar({
 
     command_substitution: $ => choice(
       seq('$(', $._statements, ')'),
+      // $((cmd) && cmd): bash reads $(( as arithmetic only when its first group closes right before
+      // the final ), otherwise as $( and a subshell; the scanner looks ahead (compix patch)
+      seq(alias($._dollar_paren_subshell, '$('), $._statements, ')'),
       seq('$(', field('redirect', $.file_redirect), ')'),
       // `echo a # c` b: the scanner knows it is inside backticks, where a comment ends at the closing
       // backtick, and the body may hold only a comment (compix patch)

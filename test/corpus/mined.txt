@@ -2560,3 +2560,86 @@ echo $((1 ? 0 : 1 ? 2 : 3))
           (variable_name)
           (variable_name)
           (variable_name))))))
+
+================================================================================
+A subshell at the start of a command substitution
+================================================================================
+
+echo $((echo a || echo b) && echo ttf)
+x=$((echo a) | cat)
+echo "$((echo a) | cat)"
+echo a$((echo b) )
+echo $((1 + (2))) $(( (1) + 2 ))
+
+--------------------------------------------------------------------------------
+
+(program
+  (command
+    (command_name
+      (word))
+    (command_substitution
+      (list
+        (subshell
+          (list
+            (command
+              (command_name
+                (word))
+              (word))
+            (command
+              (command_name
+                (word))
+              (word))))
+        (command
+          (command_name
+            (word))
+          (word)))))
+  (variable_assignment
+    (variable_name)
+    (command_substitution
+      (pipeline
+        (subshell
+          (command
+            (command_name
+              (word))
+            (word)))
+        (command
+          (command_name
+            (word))))))
+  (command
+    (command_name
+      (word))
+    (string
+      (command_substitution
+        (pipeline
+          (subshell
+            (command
+              (command_name
+                (word))
+              (word)))
+          (command
+            (command_name
+              (word)))))))
+  (command
+    (command_name
+      (word))
+    (concatenation
+      (word)
+      (command_substitution
+        (subshell
+          (command
+            (command_name
+              (word))
+            (word))))))
+  (command
+    (command_name
+      (word))
+    (arithmetic_expansion
+      (binary_expression
+        (number)
+        (parenthesized_expression
+          (number))))
+    (arithmetic_expansion
+      (binary_expression
+        (parenthesized_expression
+          (number))
+        (number)))))

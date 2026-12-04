@@ -7664,6 +7664,28 @@
           "type": "SEQ",
           "members": [
             {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_dollar_paren_subshell"
+              },
+              "named": false,
+              "value": "$("
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_statements"
+            },
+            {
+              "type": "STRING",
+              "value": ")"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
               "type": "STRING",
               "value": "$("
             },
@@ -8350,6 +8372,10 @@
     {
       "type": "SYMBOL",
       "name": "_test_close_marker"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_dollar_paren_subshell"
     },
     {
       "type": "SYMBOL",
