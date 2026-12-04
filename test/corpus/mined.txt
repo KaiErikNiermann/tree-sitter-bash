@@ -2925,3 +2925,96 @@ case x in *);; esac
     (word)
     (case_item
       (extglob_pattern))))
+
+==================
+Heredoc delimiter ends at a metacharacter
+==================
+
+cat <<E; echo a
+x
+E
+cat <<EOF>f
+x
+EOF
+cat <<E|cat
+x
+E
+cat <<\E; echo b
+x
+E
+cat <<E'x'; echo c
+x
+Ex
+cat <<'E;'
+x
+E;
+
+---
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (command
+        (command_name
+          (word))
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (file_redirect
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (pipeline
+        (command
+          (command_name
+            (word))))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (command
+        (command_name
+          (word))
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (command
+        (command_name
+          (word))
+        (word))
+      (heredoc_body)
+      (heredoc_end)))
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end))))

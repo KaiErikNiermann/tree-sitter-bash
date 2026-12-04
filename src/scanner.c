@@ -193,6 +193,10 @@ static void deserialize(Scanner *scanner, const char *buffer, unsigned length) {
     }
 }
 
+static inline bool is_word_metachar(int32_t c) {
+    return iswspace(c) || c == '|' || c == '&' || c == ';' || c == '(' || c == ')' || c == '<' || c == '>';
+}
+
 /**
  * Consume a "word" in POSIX parlance, and returns it unquoted.
  *
@@ -200,19 +204,41 @@ static void deserialize(Scanner *scanner, const char *buffer, unsigned length) {
  * POSIX-mandated substitution, and assumes the default value for
  * IFS.
  */
-static bool advance_word(TSLexer *lexer, String *unquoted_word) {
+static bool advance_word(TSLexer *lexer, String *unquoted_word, bool *quoted) {
     bool empty = true;
+    bool closed = false;
+    *quoted = false;
 
-    int32_t quote = 0;
-    if (lexer->lookahead == '\'' || lexer->lookahead == '"') {
-        quote = lexer->lookahead;
-        advance(lexer);
-    }
-
-    while (lexer->lookahead &&
-           !(quote ? lexer->lookahead == quote || lexer->lookahead == '\r' || lexer->lookahead == '\n'
-                   : iswspace(lexer->lookahead))) {
+    // An unquoted part ends at a shell metacharacter, so `<<E;` has the delimiter `E`; a quoted part
+    // or an escaped character keeps them (`<<'E;'`, `<<E\;`), and a quote may start in the middle
+    // of the word (`<<E'x'`). `*quoted` tells whether any part was quoted (compix patch; upstream
+    // ended an unquoted word only at white space and read a quote only at its start).
+    while (lexer->lookahead && !is_word_metachar(lexer->lookahead)) {
+        if (lexer->lookahead == '\'' || lexer->lookahead == '"') {
+            int32_t quote = lexer->lookahead;
+            *quoted = true;
+            advance(lexer);
+            while (lexer->lookahead && lexer->lookahead != quote && lexer->lookahead != '\r' &&
+                   lexer->lookahead != '\n') {
+                if (lexer->lookahead == '\\') {
+                    advance(lexer);
+                    if (!lexer->lookahead) {
+                        return false;
+                    }
+                }
+                empty = false;
+                push_code_point(unquoted_word, lexer->lookahead);
+                advance(lexer);
+            }
+            closed = lexer->lookahead == quote;
+            if (!closed) {
+                break;
+            }
+            advance(lexer);
+            continue;
+        }
         if (lexer->lookahead == '\\') {
+            *quoted = true;
             advance(lexer);
             if (!lexer->lookahead) {
                 return false;
@@ -224,11 +250,6 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word) {
         advance(lexer);
     }
     array_push(unquoted_word, '\0');
-
-    bool closed = quote && lexer->lookahead == quote;
-    if (closed) {
-        advance(lexer);
-    }
 
     // cat <<'': a quoted delimiter may be empty, and the heredoc then ends at the first empty line
     // (compix patch)
@@ -268,9 +289,9 @@ static bool scan_heredoc_start(Heredoc *heredoc, TSLexer *lexer) {
     }
 
     lexer->result_symbol = HEREDOC_START;
-    heredoc->is_raw = lexer->lookahead == '\'' || lexer->lookahead == '"' || lexer->lookahead == '\\';
-
-    bool found_delimiter = advance_word(lexer, &heredoc->delimiter);
+    bool quoted = false;
+    bool found_delimiter = advance_word(lexer, &heredoc->delimiter, &quoted);
+    heredoc->is_raw = quoted;
     if (!found_delimiter) {
         reset_string(&heredoc->delimiter);
         return false;
