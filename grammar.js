@@ -1021,8 +1021,11 @@ module.exports = grammar({
       // read as bash reads them: a quoted paren does not end the group, `\)` is a literal
       // paren, and `$` or a backtick is plain text inside single quotes or after a backslash
       // (compix patch).
+      // `<` and `>` are text only before another plain character: <(cmd) and >(cmd) are process
+      // substitutions that bash runs inside a group too (compix patch).
       const inner = choice(
-        /[^()\s'"$`\\]/,
+        /[^()\s'"$`\\<>]/,
+        /[<>]+[^()\s'"$`\\<>]/,
         /'[^']*'/,
         /"[^"$`\\]*"/,
         /\\[^\n]/,

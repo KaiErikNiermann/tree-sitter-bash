@@ -5649,7 +5649,11 @@
                       "members": [
                         {
                           "type": "PATTERN",
-                          "value": "[^()\\s'\"$`\\\\]"
+                          "value": "[^()\\s'\"$`\\\\<>]"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "[<>]+[^()\\s'\"$`\\\\<>]"
                         },
                         {
                           "type": "PATTERN",
@@ -5679,7 +5683,11 @@
                             "members": [
                               {
                                 "type": "PATTERN",
-                                "value": "[^()\\s'\"$`\\\\]"
+                                "value": "[^()\\s'\"$`\\\\<>]"
+                              },
+                              {
+                                "type": "PATTERN",
+                                "value": "[<>]+[^()\\s'\"$`\\\\<>]"
                               },
                               {
                                 "type": "PATTERN",
@@ -5741,7 +5749,11 @@
                             "members": [
                               {
                                 "type": "PATTERN",
-                                "value": "[^()\\s'\"$`\\\\]"
+                                "value": "[^()\\s'\"$`\\\\<>]"
+                              },
+                              {
+                                "type": "PATTERN",
+                                "value": "[<>]+[^()\\s'\"$`\\\\<>]"
                               },
                               {
                                 "type": "PATTERN",
@@ -5771,7 +5783,11 @@
                                   "members": [
                                     {
                                       "type": "PATTERN",
-                                      "value": "[^()\\s'\"$`\\\\]"
+                                      "value": "[^()\\s'\"$`\\\\<>]"
+                                    },
+                                    {
+                                      "type": "PATTERN",
+                                      "value": "[<>]+[^()\\s'\"$`\\\\<>]"
                                     },
                                     {
                                       "type": "PATTERN",
