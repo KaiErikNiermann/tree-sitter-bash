@@ -198,8 +198,14 @@ static void deserialize(Scanner *scanner, const char *buffer, unsigned length) {
     }
 }
 
+// bash's word breaks, exactly: shell_break_chars "()<>;&| \t\n" (bash 5.3 syntax.h:30, used
+// by the tokenizer at parse.y:5688). A carriage return, vertical tab or form feed is a word
+// character, so `<<EOF` + CR + `X` has the delimiter `EOF` + CR + `X` (compix patch; iswspace
+// ended the word at a CR, and the rest of bash's delimiter was lost, which hid the commands
+// after bash's end line).
 static inline bool is_word_metachar(int32_t c) {
-    return iswspace(c) || c == '|' || c == '&' || c == ';' || c == '(' || c == ')' || c == '<' || c == '>';
+    return c == ' ' || c == '\t' || c == '\n' || c == '|' || c == '&' || c == ';' || c == '(' || c == ')' ||
+           c == '<' || c == '>';
 }
 
 // The characters a backslash quotes inside double quotes (bash's slashify_in_quotes, without
@@ -229,8 +235,7 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word, bool *quoted) {
             int32_t quote = lexer->lookahead;
             *quoted = true;
             advance(lexer);
-            while (lexer->lookahead && lexer->lookahead != quote && lexer->lookahead != '\r' &&
-                   lexer->lookahead != '\n') {
+            while (lexer->lookahead && lexer->lookahead != quote && lexer->lookahead != '\n') {
                 // Quote removal (bash 5.3 subst.c string_quote_removal): a single-quoted part is
                 // kept as it is, backslash included; in a double-quoted part a backslash is
                 // dropped only before $ ` " \ or a newline (slashify_in_quotes in syntax.h) and
@@ -326,18 +331,9 @@ static bool scan_heredoc_start(Heredoc *heredoc, TSLexer *lexer) {
         return false;
     }
     // A carriage return is not a blank to bash, so `<<EOF` + CR LF has the delimiter `EOF` + CR and
-    // only a line `EOF` + CR ends it (bash 5.3.20 probes, see the record). The token itself stops
-    // before the CRs; they are part of the delimiter only (compix patch; upstream ended the
-    // heredoc at `EOF` + CR whatever the delimiter was).
-    lexer->mark_end(lexer);
-    if (lexer->lookahead == '\r') {
-        array_pop(&heredoc->delimiter);
-        while (lexer->lookahead == '\r') {
-            array_push(&heredoc->delimiter, '\r');
-            advance(lexer);
-        }
-        array_push(&heredoc->delimiter, '\0');
-    }
+    // only a line `EOF` + CR ends it; advance_word keeps the CR, and whatever follows it up to a
+    // word break, in the delimiter (compix patch; upstream ended the heredoc at `EOF` + CR whatever
+    // the delimiter was).
     return found_delimiter;
 }
 
