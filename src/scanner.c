@@ -202,6 +202,12 @@ static inline bool is_word_metachar(int32_t c) {
     return iswspace(c) || c == '|' || c == '&' || c == ';' || c == '(' || c == ')' || c == '<' || c == '>';
 }
 
+// The characters a backslash quotes inside double quotes (bash's slashify_in_quotes, without
+// the newline, which the caller handles as a line continuation).
+static inline bool is_dquote_escapable(int32_t c) {
+    return c == '\\' || c == '`' || c == '$' || c == '"';
+}
+
 /**
  * Consume a "word" in POSIX parlance, and returns it unquoted.
  *
@@ -225,10 +231,23 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word, bool *quoted) {
             advance(lexer);
             while (lexer->lookahead && lexer->lookahead != quote && lexer->lookahead != '\r' &&
                    lexer->lookahead != '\n') {
-                if (lexer->lookahead == '\\') {
+                // Quote removal (bash 5.3 subst.c string_quote_removal): a single-quoted part is
+                // kept as it is, backslash included; in a double-quoted part a backslash is
+                // dropped only before $ ` " \ or a newline (slashify_in_quotes in syntax.h) and
+                // stays before anything else (compix patch; upstream dropped every backslash, so
+                // <<'E\F' ended at EF and hid the commands after it).
+                if (quote == '"' && lexer->lookahead == '\\') {
                     advance(lexer);
                     if (!lexer->lookahead) {
                         return false;
+                    }
+                    if (lexer->lookahead == '\n') {
+                        advance(lexer);
+                        continue;
+                    }
+                    if (!is_dquote_escapable(lexer->lookahead)) {
+                        empty = false;
+                        push_code_point(unquoted_word, '\\');
                     }
                 }
                 empty = false;
@@ -243,11 +262,16 @@ static bool advance_word(TSLexer *lexer, String *unquoted_word, bool *quoted) {
             continue;
         }
         if (lexer->lookahead == '\\') {
-            *quoted = true;
             advance(lexer);
             if (!lexer->lookahead) {
                 return false;
             }
+            // a backslash and a newline are a line continuation: bash removes them from the word
+            if (lexer->lookahead == '\n') {
+                advance(lexer);
+                continue;
+            }
+            *quoted = true;
         }
         empty = false;
         // a delimiter like é is kept as UTF-8 bytes, not cut to one byte (compix patch)
