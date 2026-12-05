@@ -1,0 +1,75 @@
+================================================================================
+Heredoc delimiter followed by a carriage return ends at a line with one (1)
+================================================================================
+
+cat <<EOF
+body
+EOF
+echo AFTER
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (command
+    (command_name
+      (word))
+    (word)))
+
+================================================================================
+Heredoc delimiter without a carriage return is not ended by a line with one (2)
+================================================================================
+
+cat <<EOF
+body
+EOF
+echo AFTER
+EOF
+echo OUT
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (command
+    (command_name
+      (word))
+    (word)))
+
+================================================================================
+Heredoc delimiter followed by a carriage return is not ended by a line without one (3)
+================================================================================
+
+cat <<EOF
+body
+EOF
+echo AFTER
+EOF
+echo OUT
+--------------------------------------------------------------------------------
+
+(program
+  (redirected_statement
+    (command
+      (command_name
+        (word)))
+    (heredoc_redirect
+      (heredoc_start)
+      (heredoc_body)
+      (heredoc_end)))
+  (command
+    (command_name
+      (word))
+    (word)))

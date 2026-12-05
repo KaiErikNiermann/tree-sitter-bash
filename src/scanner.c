@@ -325,6 +325,19 @@ static bool scan_heredoc_start(Heredoc *heredoc, TSLexer *lexer) {
         reset_string(&heredoc->delimiter);
         return false;
     }
+    // A carriage return is not a blank to bash, so `<<EOF` + CR LF has the delimiter `EOF` + CR and
+    // only a line `EOF` + CR ends it (bash 5.3.20 probes, see the record). The token itself stops
+    // before the CRs; they are part of the delimiter only (compix patch; upstream ended the
+    // heredoc at `EOF` + CR whatever the delimiter was).
+    lexer->mark_end(lexer);
+    if (lexer->lookahead == '\r') {
+        array_pop(&heredoc->delimiter);
+        while (lexer->lookahead == '\r') {
+            array_push(&heredoc->delimiter, '\r');
+            advance(lexer);
+        }
+        array_push(&heredoc->delimiter, '\0');
+    }
     return found_delimiter;
 }
 
@@ -357,8 +370,10 @@ static bool scan_heredoc_end_identifier(Heredoc *heredoc, TSLexer *lexer) {
     array_push(&heredoc->current_leading_word, '\0');
     // The delimiter must be the whole line: `MODE=safe` does not end a <<MODE heredoc, nor does
     // `EOFX` end <<EOF (compix patch; upstream matched a prefix). A `)` may follow it: bash ends a
-    // heredoc inside $( ) at `EOF)`, with a warning.
-    if (!lexer->eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != '\r' && lexer->lookahead != ')') {
+    // heredoc inside $( ) or <( ) at `EOF)`, with a warning. Outside them it does not, and the
+    // parser still ends the heredoc there, which leaves an ERROR (it cannot tell the two apart
+    // without grammar state). A CR is part of the delimiter, see scan_heredoc_start.
+    if (!lexer->eof(lexer) && lexer->lookahead != '\n' && lexer->lookahead != ')') {
         return false;
     }
     return heredoc->delimiter.size == 0
