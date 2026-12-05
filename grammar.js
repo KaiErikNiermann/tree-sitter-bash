@@ -1015,10 +1015,22 @@ module.exports = grammar({
 
     _extglob_group: _ => {
       const text = /[^\s'"<>{}\[\]()`$|&;\\]/;
+      // Inside a group `$` and a backtick start an expansion, so they are not plain text: bash
+      // runs $(id) in @(a$(id)|b), so a token that took it would hide the command. An unquoted
+      // expansion is left to the structured parse or an ERROR. Quoted parts and escapes are
+      // read as bash reads them: a quoted paren does not end the group, `\)` is a literal
+      // paren, and `$` or a backtick is plain text inside single quotes or after a backslash
+      // (compix patch).
+      const inner = choice(
+        /[^()\s'"$`\\]/,
+        /'[^']*'/,
+        /"[^"$`\\]*"/,
+        /\\[^\n]/,
+      );
       const group = seq(
         /[@!+*?]/,
         '(',
-        repeat(choice(/[^()\s]/, seq('(', /[^()\s]*/, ')'))),
+        repeat(choice(inner, seq('(', repeat(inner), ')'))),
         ')',
       );
       return token(seq(repeat(text), group, repeat(choice(text, group))));
